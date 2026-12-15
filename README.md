@@ -26,7 +26,7 @@ To put it online, see [Publish with GitHub Pages](#publish-with-github-pages).
 | Loading | The Cleeroy's sign reveals, then loops while the art loads; marquee bulbs light up as it goes. Tap to enter (this also turns on sound on phones). |
 | Title | Type both @handles. Optionally paste each profile (name down to the follower count) for real stats. |
 | Fighter cards | See both roosters, their stats, signature moves and fighting styles. |
-| Fight | Watch. Tap **Tale of the tape** to pause and compare both roosters: profile stats head to head, plus health, damage, punches, kicks, crits, blocks, knockdowns and specials so far. Switch speed 1x / 2x / 4x or skip to the end. |
+| Fight | Watch. Under the ring, a live stat board shows each rooster's star rating, a thermometer for its special meter (it sweats as it fills and shouts PHEW! when the special is ready), and tabs for **This fight** (health, damage, punches, kicks, crits, blocks, knockdowns, specials) and **Profile stats**. Switch speed 1x / 2x / 4x or skip to the end. |
 | Result | Run it back, pick a new opponent, start a new matchup, see the final fight stats, or share on X. |
 
 ## How profiles become stats
@@ -77,7 +77,7 @@ The share card and the Share on X button point at that address. If the address c
 | `assets/intro.webp` | Title reveal and loading loop: 24 frames of 576×324, 4 columns |
 | `assets/logo.webp`, `assets/share.jpg` | Title sign and the share card image |
 | `assets/hose-*.webp` | Rubber Hose UI lettering, stars, puffs and sparks |
-| `vendor/` | Rubber Hose UI controls: text field, button, progress thermometer |
+| `vendor/` | Rubber Hose UI controls: text field, button, thermometer, tabs and star rating |
 | `apple-touch-icon.png`, `icon-*.png`, `manifest.webmanifest` | Home-screen icon and app manifest |
 | `press/` | Banner and screenshots |
 | `tests/playtest.js` | Automated playtest |

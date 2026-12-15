@@ -140,10 +140,22 @@ hose-progress { width:100%; max-width:330px; display:block; margin:10px auto 0; 
 #boot.out canvas { transform: scale(1.18); }
 footer { text-align:center; font-size:13px; opacity:.6; padding:14px; }
 #booth { padding:10px 14px calc(18px + env(safe-area-inset-bottom)); }
-#pbp { max-width:640px; margin:0 auto; min-height:84px; font-size:19px; line-height:1.3; }
+#pbp { max-width:640px; margin:0 auto; min-height:56px; font-size:19px; line-height:1.3; }
 #pbp div { animation: wob .3s ease-out; }
 #pbp div:first-child { font-size:23px; }
 #pbp div:not(:first-child) { opacity:.55; }
+#pbp div:nth-child(n+3) { display:none; }
+#board { max-width:640px; margin:8px auto 4px; padding:10px 12px; }
+.lvHead { display:flex; justify-content:space-between; gap:10px; font-size:18px; line-height:1.1; margin-bottom:4px; }
+.lvHead span { overflow-wrap:anywhere; }
+.lvHead .a { color:var(--red); } .lvHead .b { color:var(--blue); text-align:right; }
+#board .tSec { margin-top:8px; }
+.lvGauges { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; text-align:center; margin:2px 0 6px; }
+/* the drawings are 300x210 with room for fists, sweat and puffs: trim the empty bands */
+.lvGauges hose-rating { width:150px; max-width:100%; display:block; margin:-30px auto -34px; }
+.lvGauges hose-progress { width:160px; max-width:100%; display:block; margin:-22px auto -8px; }
+.lvGauges small { display:block; font-size:13px; letter-spacing:1px; opacity:.7; }
+#lvTabs { width:230px; display:block; margin:-22px auto -6px; }
 .style { font-size:17px; margin-top:4px; }
 .vsbig { text-align:center; font-size:52px; line-height:.8; margin:-4px 0; color:var(--gold); -webkit-text-stroke:2.5px var(--ink); paint-order:stroke fill; text-shadow:3px 3px 0 var(--ink); transform:rotate(-4deg); }
 .card .tag { font-size:15px; opacity:.7; }
@@ -252,7 +264,17 @@ footer { text-align:center; font-size:13px; opacity:.6; padding:14px; }
   <div id="stageWrap"><canvas id="stage" width="1080" height="608"></canvas></div>
   <div id="booth">
     <div id="pbp" aria-live="polite"></div>
-    <div class="btnrow"><button class="ibtn big" id="tapeBtn">Tale of the tape</button><button class="ibtn" id="speedBtn">Speed 1x</button><button class="ibtn" id="skipBtn">Skip to the end</button></div>
+    <div id="board" class="card">
+      <div class="lvHead"><span class="a" id="lvA"></span><span class="b" id="lvB"></span></div>
+      <div class="lvGauges">
+        <div><hose-rating id="rtA" label="Overall rating" disabled></hose-rating><hose-progress id="spA" label="Special meter"></hose-progress><small>SPECIAL METER</small></div>
+        <div><hose-rating id="rtB" label="Opponent overall rating" disabled></hose-rating><hose-progress id="spB" label="Opponent special meter"></hose-progress><small>SPECIAL METER</small></div>
+      </div>
+      <hose-tabs id="lvTabs" label="Stat board"><option value="fight" selected>This fight</option><option value="profile">Profile stats</option></hose-tabs>
+      <div id="lvFight"></div>
+      <div id="lvProfile" hidden></div>
+    </div>
+    <div class="btnrow"><button class="ibtn" id="speedBtn">Speed 1x</button><button class="ibtn" id="skipBtn">Skip to the end</button></div>
     <div class="keys" id="turnTip" style="display:none">Tip: turn your phone sideways for a bigger ring.</div>
   </div>
 </section>
@@ -273,6 +295,8 @@ footer { text-align:center; font-size:13px; opacity:.6; padding:14px; }
 <script src="vendor/input.js"></script>
 <script src="vendor/button.js"></script>
 <script src="vendor/progress.js"></script>
+<script src="vendor/tabs.js"></script>
+<script src="vendor/rating.js"></script>
 <script>
 'use strict';
 // ---------- config ----------
@@ -537,7 +561,7 @@ function startFight() {
   game = { speed: game ? game.speed : 1, P, C: Cc, t: 0, clock: 60, phase: 'intro', fx: [], words: [], shake: 0, stop: 0, slow: 1, special: null, over: false, endT: 0, msg: null };
   keys.clear(); for (const k in buf) delete buf[k]; $('#pbp').innerHTML = ''; $('#result').classList.remove('on');
   if (game.speed > 4) game.speed = 1; $('#speedBtn').textContent = `Speed ${game.speed}x`;
-  show('fight');
+  show('fight'); boardStart();
   Promise.all([loadFighter(player.id), loadFighter(cpu.id), ARENA.p]).then(() => { last = performance.now(); });
 }
 
@@ -737,7 +761,8 @@ function update() {
   game.shake *= Math.pow(.02, game.dt);
   game.fx = game.fx.filter((f) => (f.t += game.dt) < f.life && ((f.x += f.vx * game.dt), (f.y += f.vy * game.dt), (f.vy += (f.g ?? 1200) * game.dt), true));
   game.words = game.words.filter((w) => (w.t += game.dt) < w.life);
-  if (game.over && game.endT && game.t > game.endT && !game.shown) { game.shown = 1; finish(); }
+  if (game.t - (game.boardT || 0) > .15) { game.boardT = game.t; boardFight(); }
+  if (game.over && game.endT && game.t > game.endT && !game.shown) { game.shown = 1; boardFight(); finish(); }
 }
 function timeUp() {
   if (game.over) return; game.over = true; game.phase = 'ko';
@@ -844,6 +869,29 @@ function tapeRow(label, a, b, max, fmt = (v) => v) {
   const pa = Math.round(100 * a / (max || 1)), pb = Math.round(100 * b / (max || 1));
   return `<div class="tRow"><b class="${a > b ? 'win' : ''}">${fmt(a)}</b><div class="tBar l"><i style="width:${pa}%"></i></div><span class="lbl">${label}</span><div class="tBar r"><i style="width:${pb}%"></i></div><b class="${b > a ? 'win' : ''}">${fmt(b)}</b></div>`;
 }
+// the thermometers follow each special meter; they empty when the special goes off
+function gauge(el, m) {
+  if (!el.set) return;
+  if (m < (+el.dataset.m || 0) - 5) { el.reset(); el.set(0, true); }
+  if (Math.abs(m - (+el.dataset.m || 0)) >= 1 || m === 100) { el.set(m / 100); el.dataset.m = m; }
+}
+function boardFight() {
+  const A = game.P, Bd = game.C, t1 = A.tally, t2 = Bd.tally;
+  gauge($('#spA'), Math.round(A.meter)); gauge($('#spB'), Math.round(Bd.meter));
+  const row = (l, k) => tapeRow(l, Math.round(t1[k]), Math.round(t2[k]), Math.max(1, Math.round(t1[k]), Math.round(t2[k])));
+  $('#lvFight').innerHTML = tapeRow('HEALTH', Math.max(0, Math.round(A.hp)), Math.max(0, Math.round(Bd.hp)), Math.max(A.max, Bd.max))
+    + row('DAMAGE', 'dmg') + row('PUNCHES', 'punch') + row('KICKS', 'kick') + row('CRITS', 'crit') + row('BLOCKS', 'blocked') + row('KNOCKDOWNS', 'down') + row('SPECIALS', 'special');
+}
+function boardStart() {
+  $('#lvA').textContent = '@' + player.handle + ' · ' + ROOSTERS[player.id].name;
+  $('#lvB').textContent = '@' + cpu.handle + ' · ' + ROOSTERS[cpu.id].name;
+  $('#lvProfile').innerHTML = Object.keys(player.stats).map((k) => tapeRow(k, player.stats[k], cpu.stats[k], 99)).join('');
+  // overall stars: the average stat, out of five
+  const stars = (F) => clamp(Math.round(Object.values(F.stats).reduce((a, b) => a + b, 0) / 5 / 20), 1, 5);
+  $('#rtA').value = stars(player); $('#rtB').value = stars(cpu);
+  for (const id of ['#spA', '#spB']) { const el = $(id); el.reset && el.reset(); el.set && el.set(0, true); el.dataset.m = 0; }
+  boardFight();
+}
 function openTape() {
   if (!player || !cpu) return;
   const A = game && game.P, Bd = game && game.C, R1 = ROOSTERS[player.id], R2 = ROOSTERS[cpu.id];
@@ -869,8 +917,8 @@ function openTape() {
 function closeTape() { $('#tape').classList.remove('on'); if (game) { game.paused = false; last = performance.now(); } }
 
 // wiring
-$('#tapeBtn').addEventListener('click', openTape);
 $('#tapeBtn2').addEventListener('click', openTape);
+$('#lvTabs').addEventListener('change', (e) => { const f = e.detail.value === 'fight'; $('#lvFight').hidden = !f; $('#lvProfile').hidden = f; });
 $('#tapeClose').addEventListener('click', closeTape);
 $('#tape').addEventListener('click', (e) => { if (e.target.id === 'tape') closeTape(); });
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#tape').classList.contains('on')) closeTape(); });

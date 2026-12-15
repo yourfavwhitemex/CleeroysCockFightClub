@@ -62,7 +62,7 @@ Never put the API key in this repository: GitHub Pages serves every file publicl
 2. Under **Build and deployment**, set **Source** to **Deploy from a branch**.
 3. Set **Branch** to **main** and the folder to **/ (root)**, then select **Save**.
 
-After a minute or two the game is live at `https://yourfavwhitemex.github.io/cleeroyscockfightclub/`. Every push to `main` updates it. The share card and the Share on X button point at that address; if you move the game to a custom domain, update the `og:` and `twitter:` tags and `SITE` in `index.html`.
+After a minute or two the game is live at `https://yourfavwhitemex.github.io/CleeroysCockFightClub/`. Every push to `main` updates it. The share card and the Share on X button point at that address; if you move the game to a custom domain, update the `og:` and `twitter:` tags and `SITE` in `index.html`.
 
 ## Project layout
 

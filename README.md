@@ -6,7 +6,7 @@
 
 Type in your X handle and your opponent's. The game scans both profiles and turns followers, posts, join year, ratio and bio into stats. Each profile becomes one of five rubber-hose roosters with its own signature wrestling move. Then you sit back in the County Fair Barn and watch the AI fight it out, with play-by-play, knockdowns, crits ("RATIO'D!") and a K.O. Share the result straight to X.
 
-Fights last about 30 seconds. It plays in any modern browser, on desktop or phone, with no account and no install.
+Play it at **https://cleeroysfightclub.victorianuestra.com**. Fights last about 30 seconds. It plays in any modern browser, on desktop or phone, with no account and no install.
 
 A MEXGAMING GAME.
 
@@ -62,7 +62,9 @@ Never put the API key in this repository: GitHub Pages serves every file publicl
 2. Under **Build and deployment**, set **Source** to **Deploy from a branch**.
 3. Set **Branch** to **main** and the folder to **/ (root)**, then select **Save**.
 
-After a minute or two the game is live at `https://yourfavwhitemex.github.io/CleeroysCockFightClub/`. Every push to `main` updates it. The share card and the Share on X button point at that address; if you move the game to a custom domain, update the `og:` and `twitter:` tags and `SITE` in `index.html`.
+The game is served at **https://cleeroysfightclub.victorianuestra.com** (set by the `CNAME` file). That needs a DNS record at your domain host: a `CNAME` record named `cleeroysfightclub` pointing to `yourfavwhitemex.github.io`. Every push to `main` updates the site.
+
+The share card and the Share on X button point at that address. If the address changes, update `CNAME`, the `og:` and `twitter:` tags and `SITE` in `index.html`.
 
 ## Project layout
 

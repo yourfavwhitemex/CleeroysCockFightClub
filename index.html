@@ -100,6 +100,20 @@ hose-progress { width:100%; max-width:330px; display:block; margin:10px auto 0; 
 #result h2 { font-size:44px; margin:4px 0; color:var(--red); -webkit-text-stroke:2px var(--ink); paint-order:stroke fill; transform:rotate(-2deg); }
 #result p { font-size:20px; margin:6px 0; }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#boot { position:fixed; inset:0; z-index:60; background:#094562; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px;
+  padding:20px; transition: opacity .5s ease, background-color .15s linear; touch-action:manipulation; }
+#boot canvas { width:min(104vw, calc(66dvh * 16 / 9)); height:auto; aspect-ratio:16/9; transition: transform .5s ease;
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 72%, transparent 100%); mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 72%, transparent 100%); }
+#bootBulbs { display:flex; gap:7px; flex-wrap:wrap; justify-content:center; max-width:92vw; }
+#bootBulbs i { width:13px; height:13px; border-radius:50%; background:#4a2410; box-shadow: inset 0 0 0 2.5px #2b1b14; transition: background .2s, box-shadow .2s; }
+#bootBulbs i.on { background:#ffe9a8; box-shadow: 0 0 10px 3px rgba(255,196,80,.85), inset 0 0 0 2.5px #7a4206; }
+#boot.ready #bootBulbs i { animation: chase 1s linear infinite; }
+@keyframes chase { 0%,60%,100% { background:#ffe9a8; } 30% { background:#ffb23d; } }
+#bootMsg { font-size:27px; color:#fff; letter-spacing:2px; text-shadow: 3px 3px 0 #06253a; min-height:36px; text-align:center; }
+#boot.ready { cursor:pointer; }
+#boot.ready #bootMsg { animation: pulse .55s ease-in-out infinite alternate; color:#ffe9a8; }
+#boot.out { opacity:0; pointer-events:none; }
+#boot.out canvas { transform: scale(1.18); }
 footer { text-align:center; font-size:13px; opacity:.6; padding:14px; }
 #booth { padding:10px 14px calc(18px + env(safe-area-inset-bottom)); }
 #pbp { max-width:640px; margin:0 auto; min-height:84px; font-size:19px; line-height:1.3; }
@@ -116,6 +130,54 @@ footer { text-align:center; font-size:13px; opacity:.6; padding:14px; }
 </head>
 <body>
 <canvas id="grain" width="160" height="90"></canvas>
+<div id="boot" role="dialog" aria-label="Loading Cleeroy's Cock Fight Club">
+  <canvas id="bootCv" width="576" height="324" aria-hidden="true"></canvas>
+  <div id="bootBulbs" aria-hidden="true"></div>
+  <div id="bootMsg" aria-live="polite">LOADING…</div>
+</div>
+<script>
+// Boot: the title reveal plays once, then the loading loop runs while the art loads; a tap enters the club.
+// Frames from the Cleeroy's Intro and Loading Pack, sheet scaled to 576x324 cells.
+(function () {
+  const boot = document.getElementById('boot'), cv = document.getElementById('bootCv'), g = cv.getContext('2d'), msg = document.getElementById('bootMsg');
+  const CW = 576, CH = 324, DUR = [120, 85, 90, 95, 90, 85, 75, 80].concat(Array(16).fill(80));
+  const BG = ["#094562", "#0b5273", "#0f6690", "#127aac", "#179bdb", "#179bdb", "#179bdb", "#179bdb", "#179bdb", "#179bdb", "#179bdb", "#179bdb", "#179bdb", "#179bdb", "#179bdb", "#179bdb", "#179bdb", "#179bdb", "#179bdb", "#179bdb", "#179bdb", "#179bdb", "#179bdb", "#179bdb"];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const sheet = new Image(); sheet.src = 'assets/intro.webp';
+  let i = 0, acc = 0, last = 0, t0 = 0, gone = false;
+  (function tick(t) {
+    if (gone) return; requestAnimationFrame(tick);
+    if (!sheet.complete || !sheet.naturalWidth) return;
+    if (!t0) { t0 = last = t; }
+    if (reduce) i = 8; else { acc += t - last; while (acc >= DUR[i]) { acc -= DUR[i]; i = i < 7 ? i + 1 : 8 + ((i - 7) % 16); } }
+    last = t;
+    g.drawImage(sheet, (i % 4) * CW, Math.floor(i / 4) * CH, CW, CH, 0, 0, CW, CH);
+    boot.style.backgroundColor = BG[i];
+  })(0);
+  // preload everything the game draws, so nothing pops in later
+  const names = ['arena', 'logo', 'hose-sfx-bop', 'hose-sfx-pop', 'hose-sfx-splat', 'hose-sfx-ding', 'hose-star-0', 'hose-star-1', 'hose-spark', 'hose-puff'];
+  for (const f of ['dickson', 'gold-comb', 'halo', 'horned', 'monocle']) for (const k of ['base', 'combat', 'tko', 'wrestling']) names.push(`${f}-${k}`);
+  const N = 16, bulbs = document.getElementById('bootBulbs'); bulbs.innerHTML = '<i></i>'.repeat(N);
+  const total = names.length + 1; let done = 0;
+  const step = () => { done++; const lit = Math.round(done / total * N); bulbs.querySelectorAll('i').forEach((b, k) => b.classList.toggle('on', k < lit)); };
+  window.BOOT = { imgs: {} };
+  for (const n of names) { const im = new Image(), src = `assets/${n}.webp`; im.addEventListener('load', step, { once: true }); im.addEventListener('error', step, { once: true }); im.src = src; BOOT.imgs[src] = im; }
+  (document.fonts ? document.fonts.load("20px 'Patrick Hand'") : Promise.resolve()).then(step, step);
+  const start = performance.now();
+  const check = setInterval(() => {
+    const waited = performance.now() - start;
+    if (!((done >= total && window.GAME_READY && waited > 2000) || (window.GAME_READY && waited > 15000))) return;
+    clearInterval(check); boot.classList.add('ready'); msg.textContent = 'TAP TO ENTER THE CLUB';
+    const enter = (e) => {
+      if (e.type === 'keydown' && !['Enter', ' '].includes(e.key)) return;
+      boot.removeEventListener('pointerup', enter); removeEventListener('keydown', enter);
+      window.enterClub && window.enterClub();
+      boot.classList.add('out'); setTimeout(() => { gone = true; boot.remove(); }, 520);
+    };
+    boot.addEventListener('pointerup', enter); addEventListener('keydown', enter);
+  }, 100);
+})();
+</script>
 
 <!-- TITLE / ENTER HANDLE -->
 <section class="screen on" id="title">
@@ -238,7 +300,13 @@ const grabReach = (id) => MOVES[id].f[0][6] * SC + 40;
 
 // ---------- images ----------
 const IMG = {};
-function img(src) { if (!IMG[src]) { const i = new Image(); i.src = src; IMG[src] = i; i.p = new Promise((r) => { i.onload = r; i.onerror = r; }); } return IMG[src]; }
+function img(src) {
+  if (!IMG[src]) {
+    const pre = window.BOOT && BOOT.imgs[src], i = pre || new Image(); if (!pre) i.src = src; IMG[src] = i;
+    i.p = i.complete && i.naturalWidth ? Promise.resolve() : new Promise((r) => { i.addEventListener('load', r, { once: true }); i.addEventListener('error', r, { once: true }); });
+  }
+  return IMG[src];
+}
 const sheet = (id, s) => img(`assets/${id}-${s}.webp`);
 const loadFighter = (id) => Promise.all(['base','combat','tko','wrestling'].map((s) => sheet(id, s).p));
 const ART = {}; ['sfx-bop','sfx-pop','sfx-splat','sfx-ding','star-0','star-1','spark','puff'].forEach((n) => ART[n] = img(`assets/hose-${n}.webp`));
@@ -750,6 +818,9 @@ $('#skipBtn').addEventListener('click', () => { if (!game || game.shown) return;
 $('#rematchBtn').addEventListener('click', startFight);
 $('#newOppBtn').addEventListener('click', () => { $('#result').classList.remove('on'); handle2El.value = ''; $('#paste2').value = ''; show('title'); });
 $('#newProfBtn').addEventListener('click', () => { $('#result').classList.remove('on'); show('title'); });
+// the boot screen hands over here: the tap unlocks sound on phones
+window.enterClub = () => { ac(); SFX.bell(); };
+window.GAME_READY = true;
 const qs = new URLSearchParams(location.search); customElements.whenDefined('hose-input').then(() => { if (qs.get('u')) handleEl.value = qs.get('u'); if (qs.get('vs')) handle2El.value = qs.get('vs'); });
 </script>
 </body>

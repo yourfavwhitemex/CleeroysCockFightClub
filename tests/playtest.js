@@ -1,4 +1,4 @@
-// Playtest: serves the game, scans two handles, watches an AI fight at 16x and checks a winner is declared.
+// Playtest: serves the game, waits for the loading screen and taps in, scans two handles, watches an AI fight at 16x and checks a winner is declared.
 // Run with `npm install && npx playwright install chromium && npm test`. Screenshots go to tests/shots/.
 const http = require('http');
 const fs = require('fs');
@@ -6,7 +6,7 @@ const path = require('path');
 const { chromium } = require('playwright');
 
 const ROOT = path.join(__dirname, '..');
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json', '.json': 'application/json' };
 
 function serve() {
   return new Promise((resolve) => {
@@ -34,7 +34,13 @@ function serve() {
     page.on('pageerror', (e) => errors.push(`${name}: ${e.message}`));
     page.on('response', (r) => { if (r.status() >= 400) errors.push(`${name}: ${r.status()} ${r.url()}`); });
     await page.goto(url);
-    await page.waitForTimeout(800);
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: path.join(shots, `${name}-0-intro.png`) });
+    await page.waitForSelector('#boot.ready', { timeout: 20000 });
+    await page.screenshot({ path: path.join(shots, `${name}-0-ready.png`) });
+    await page.click('#boot');
+    await page.waitForSelector('#boot', { state: 'detached', timeout: 3000 });
+    await page.waitForTimeout(400);
     await page.screenshot({ path: path.join(shots, `${name}-1-title.png`) });
     await page.evaluate(() => {
       document.querySelector('#handle').value = 'player_one';

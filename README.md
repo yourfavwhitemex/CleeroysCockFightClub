@@ -23,6 +23,7 @@ To put it online, see [Publish with GitHub Pages](#publish-with-github-pages).
 
 | Screen | What you do |
 | --- | --- |
+| Loading | The Cleeroy's sign reveals, then loops while the art loads; marquee bulbs light up as it goes. Tap to enter (this also turns on sound on phones). |
 | Title | Type both @handles. Optionally paste each profile (name down to the follower count) for real stats. |
 | Fighter cards | See both roosters, their stats, signature moves and fighting styles. |
 | Fight | Watch. Switch speed 1x / 2x / 4x or skip to the end. |
@@ -73,6 +74,7 @@ The share card and the Share on X button point at that address. If the address c
 | `index.html` | The whole game: screens, stats, AI, fight engine, sound (synthesized, no audio files) |
 | `assets/*-base/combat/tko/wrestling.webp` | Rooster sprite sheets, 4 columns of 288×336 frames |
 | `assets/arena.webp` | County Fair Barn arena |
+| `assets/intro.webp` | Title reveal and loading loop: 24 frames of 576×324, 4 columns |
 | `assets/logo.webp`, `assets/share.jpg` | Title sign and the share card image |
 | `assets/hose-*.webp` | Rubber Hose UI lettering, stars, puffs and sparks |
 | `vendor/` | Rubber Hose UI controls: text field, button, progress thermometer |
@@ -88,13 +90,13 @@ npx playwright install chromium
 npm test
 ```
 
-The playtest serves the game, scans two handles on a phone-size and a desktop-size screen, watches a full AI fight at 16x and checks that a winner and a share link appear, with no page errors or missing files. Screenshots go to `tests/shots/`.
+The playtest serves the game, waits for the loading screen and taps in, scans two handles on a phone-size and a desktop-size screen, watches a full AI fight at 16x and checks that a winner and a share link appear, with no page errors or missing files. Screenshots go to `tests/shots/`.
 
 ## Credits and licenses
 
 - Game design and code: MexGaming.
 - Rooster fighters and County Fair Barn arena: the Rooster Fighters asset pack made for this game.
-- Title sign: Cleeroy's Cock Fight Club logo, made for this game.
+- Title sign, intro reveal and loading loop: Cleeroy's Cock Fight Club logo and the Cleeroy's Intro and Loading Pack, made for this game.
 - Controls, sound-effect lettering, stars, puffs and sparks: [Rubber Hose UI](https://github.com/finktheartist/rubber-hose-ui) by Justin Finkelman, MIT License. See `vendor/RUBBER-HOSE-UI-LICENSE.txt`.
 - Font: [Patrick Hand](https://fonts.google.com/specimen/Patrick+Hand) by Patrick Wagesreiter, SIL Open Font License 1.1. See `assets/PATRICK-HAND-OFL.txt`.
 

@@ -1,0 +1,15 @@
+# Only needed if you deploy from a computer with `npx wrangler deploy`.
+# From a phone, use the Cloudflare dashboard steps in worker/README.md instead.
+name = "cleeroys-lookup"
+main = "lookup.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+ALLOWED_ORIGINS = "https://cleeroysfightclub.victorianuestra.com,https://yourfavwhitemex.github.io"
+
+# Create the namespace with `npx wrangler kv namespace create PROFILES`, then paste its id here.
+[[kv_namespaces]]
+binding = "PROFILES"
+id = "PASTE_YOUR_KV_NAMESPACE_ID_HERE"
+
+# Then add the key: `npx wrangler secret put X_BEARER_TOKEN`

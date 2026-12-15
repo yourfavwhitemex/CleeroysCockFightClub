@@ -47,13 +47,11 @@ Every stat runs 8 to 99. A small nudge of up to ±4, seeded by the handle, keeps
 
 Anything the game can't read from a pasted profile is guessed from the handle and stamped **GUESSED** on the card.
 
-## Live X lookups (optional)
+## Live X lookups
 
-Out of the box the game uses pasted profile text, so it costs nothing to run. To look profiles up automatically, run a small server that holds your X API key (X's pay-per-use API charges about $0.01 per profile lookup) and set `PROXY_URL` near the top of the script in `index.html`. The game calls `GET PROXY_URL?u=handle` and expects JSON like:
+Out of the box the game uses pasted profile text, and guesses anything missing from the handle (stamped **GUESSED**). To read every profile straight from X, deploy the small lookup server in [`worker/`](worker/README.md). It holds your X API key (X charges about $0.01 per profile; each profile is remembered for a day, so rematches are free), and only your site can use it. Then set `PROXY_URL` near the top of the script in `index.html` to the Worker's address.
 
-```json
-{ "followers": 1204, "following": 512, "posts": 8431, "joined": 2012, "bio": "Making browser games." }
-```
+With it on, both cards show **LIVE FROM X**, a handle that doesn't exist gets a "Couldn't find @… on X" message, and the paste boxes hide themselves. If the lookup ever fails, the game falls back to guesses rather than stopping.
 
 Never put the API key in this repository: GitHub Pages serves every file publicly.
 
@@ -83,6 +81,7 @@ The share card and the Share on X button point at that address. If the address c
 | `vendor/` | Rubber Hose UI controls: text field, button, thermometer, tabs and star rating |
 | `apple-touch-icon.png`, `icon-*.png`, `manifest.webmanifest` | Home-screen icon and app manifest |
 | `press/` | Banner and screenshots |
+| `worker/` | The X profile lookup server (Cloudflare Worker) and its setup steps |
 | `tests/playtest.js` | Automated playtest |
 
 ## Testing

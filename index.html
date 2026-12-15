@@ -73,6 +73,7 @@ hose-progress { width:100%; max-width:330px; display:block; margin:10px auto 0; 
 .bar i { display:block; height:100%; background:var(--red); border-right:2.5px solid var(--ink); transition: width .9s cubic-bezier(.3,1.6,.5,1); width:0; }
 .stat small { font-size:14px; opacity:.75; display:block; line-height:1.1; margin-top:1px; }
 .move { font-size:18px; margin-top:6px; }
+.live { display:inline-block; font-size:13px; border:2px solid #2f7a3a; color:#2f7a3a; border-radius:6px; padding:0 5px; transform:rotate(-3deg); margin-left:6px; opacity:1; }
 .guess { display:inline-block; font-size:13px; border:2px solid var(--red); color:var(--red); border-radius:6px; padding:0 5px; transform:rotate(-4deg); margin-left:4px; }
 .opp { display:flex; align-items:center; gap:10px; }
 .opp canvas { width:84px; flex:none; transform:scaleX(-1); }
@@ -300,8 +301,9 @@ footer { text-align:center; font-size:13px; opacity:.6; padding:14px; }
 <script>
 'use strict';
 // ---------- config ----------
-// A real X lookup needs a small server that keeps the API key (about $0.01 per profile on X's pay-per-use API).
-// Point this at it and it should answer GET ?u=handle with {followers, following, posts, joined, bio}.
+// Live X lookups: the address of the lookup Worker in worker/ (it keeps the X API key; about $0.01 per new profile).
+// It answers GET ?u=handle with {handle, followers, following, posts, joined, bio}, or 404 if there's no such account.
+// Leave it empty to use pasted profiles (and guesses) only.
 const PROXY_URL = '';
 // where the game lives, for share links
 const SITE = /github\.io$|victorianuestra\.com$/.test(location.hostname) ? location.origin + location.pathname : 'https://cleeroysfightclub.victorianuestra.com/';
@@ -474,10 +476,10 @@ function buildFighter(handle, prof = {}, avoid = null) {
     SPEED: `${posts.toLocaleString()} posts`,
     GRIT: `on here since ${joined}`,
     CLOUT: `ratio ${(followers / Math.max(1, following)).toFixed(2)}`,
-    SWAG: bio ? `bio: ${bio.length} letters, ${emoji} emoji` : 'no bio pasted',
+    SWAG: bio ? `bio: ${bio.length} letters, ${emoji} emoji` : prof.bio == null ? 'no bio pasted' : 'empty bio',
   };
   const gk = { POWER: 'followers', SPEED: 'posts', GRIT: 'joined', CLOUT: 'followers', SWAG: 'bio' };
-  return { handle, id, stats, why, guessed: (k) => !!guessed[gk[k]] || (k === 'SWAG' && !bio) };
+  return { handle, id, stats, why, live: !!prof.live, guessed: (k) => !!guessed[gk[k]] || (k === 'SWAG' && prof.bio == null) };
 }
 const STYLES = {
   POWER: ['Haymaker', 'loads up big kicks and swings for the fences'],
@@ -530,9 +532,16 @@ let player = null, cpu = null, cpuName = null;
 const handleEl = $('#handle'), handle2El = $('#handle2');
 const clean = (el) => (el.value || '').trim().replace(/^@+/, '');
 
+// null = no live lookup (off, offline or busy: fall back to paste and guesses); {missing: true} = no such account
 async function lookup(h) {
   if (!PROXY_URL) return null;
-  try { const r = await fetch(`${PROXY_URL}?u=${encodeURIComponent(h)}`); if (!r.ok) return null; return await r.json(); } catch (e) { return null; }
+  try {
+    const r = await fetch(`${PROXY_URL}?u=${encodeURIComponent(h)}`);
+    if (r.status === 404) return { missing: true };
+    if (!r.ok) return null;
+    const d = await r.json();
+    return typeof d.followers === 'number' ? Object.assign(d, { live: true }) : null;
+  } catch (e) { return null; }
 }
 
 async function startScan() {
@@ -548,9 +557,13 @@ async function startScan() {
   const live = Promise.all([lookup(h), lookup(h2)]);
   for (let i = 0; i < lines.length; i++) { $('#scanLine').textContent = lines[i]; prog.set && prog.set((i + 1) / lines.length); SFX.tick(); await wait(470); }
   const [l1, l2] = await live;
-  player = buildFighter(h, Object.assign(parseProfile($('#paste').value), l1 || {}));
-  cpu = buildFighter(h2, Object.assign(parseProfile($('#paste2').value), l2 || {}), player.id);
-  cpuName = h2;
+  const gone = [[h, l1], [h2, l2]].filter(([, l]) => l && l.missing).map(([x]) => '@' + x);
+  if (gone.length) { show('title'); $('#err').textContent = `Couldn't find ${gone.join(' or ')} on X. Check the spelling.`; return; }
+  const okName = (l, x) => (l && /^[A-Za-z0-9_]{1,15}$/.test(l.handle || '') && l.handle.toLowerCase() === x.toLowerCase() ? l.handle : x);
+  const n1 = okName(l1, h), n2 = okName(l2, h2);
+  player = buildFighter(n1, Object.assign(parseProfile($('#paste').value), l1 || {}));
+  cpu = buildFighter(n2, Object.assign(parseProfile($('#paste2').value), l2 || {}), player.id);
+  cpuName = n2;
   await wait(450);
   renderCard();
   show('cardScr');
@@ -558,7 +571,7 @@ async function startScan() {
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 function fighterCard(F, tag) {
   const R = ROOSTERS[F.id], st = styleOf(F);
-  return `<div class="tag">${tag}</div><div class="vs">
+  return `<div class="tag">${tag}${F.live ? ' <span class="live">LIVE FROM X</span>' : ''}</div><div class="vs">
     <div class="portrait"><canvas width="288" height="336"></canvas>
       <div class="who">@${F.handle}</div><div class="cls">${R.title} · ${R.name}</div></div>
     <div class="stats">${Object.entries(F.stats).map(([k, v]) =>
@@ -994,6 +1007,10 @@ $('#newOppBtn').addEventListener('click', () => { $('#result').classList.remove(
 $('#newProfBtn').addEventListener('click', () => { $('#result').classList.remove('on'); show('title'); });
 // the boot screen hands over here: the tap unlocks sound on phones
 window.enterClub = () => { ac(); SFX.bell(); };
+if (PROXY_URL) {
+  document.querySelectorAll('#title details').forEach((d) => d.hidden = true);
+  const h = document.querySelector('#title .hint'); if (h) h.textContent = 'Stats come straight from each X profile: followers, following, posts, join year and bio.';
+}
 window.GAME_READY = true;
 const qs = new URLSearchParams(location.search); customElements.whenDefined('hose-input').then(() => { if (qs.get('u')) handleEl.value = qs.get('u'); if (qs.get('vs')) handle2El.value = qs.get('vs'); });
 </script>

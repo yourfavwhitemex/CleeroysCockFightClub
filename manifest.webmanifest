@@ -1,0 +1,14 @@
+{
+  "name": "Cleeroy's Cock Fight Club",
+  "short_name": "Cock Fight Club",
+  "description": "Put two X profiles in the ring. The AI does the fighting.",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#efe3c4",
+  "theme_color": "#0b1230",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

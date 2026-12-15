@@ -1,0 +1,12 @@
+{
+  "name": "cleeroyscockfightclub",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cleeroy's Cock Fight Club: put two X profiles in the ring and let the AI fight it out. A browser arcade game.",
+  "scripts": {
+    "test": "node tests/playtest.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.49.0"
+  }
+}

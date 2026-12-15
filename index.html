@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cleeroy's Cock Fight Club</title>
+<meta name="claude:search" content="Cleeroy's Cock Fight Club is a rubber hose cartoon fighting game where you type two X (Twitter) handles, yours and an opponent's, and optionally paste each profile, and it turns followers, posts, join year, ratio and bio into fighter stats. You get a rooster fighter whose AI fighting style comes from your stats, and watch it box the rooster built from your opponent's profile in a 1930s-style county fair barn ring with play-by-play, punches, kicks, blocks and a wrestling special. Arcade fighter, profile stat generator.">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cock Fight Club">
+<meta name="theme-color" content="#0b1230">
+<meta name="description" content="Put two X profiles in the ring. Followers, posts, ratio and bio become rooster stats, and the AI fights it out.">
+<meta property="og:title" content="Cleeroy's Cock Fight Club">
+<meta property="og:description" content="Put two X profiles in the ring. Followers, posts, ratio and bio become rooster stats, and the AI fights it out.">
+<meta property="og:image" content="https://yourfavwhitemex.github.io/cleeroyscockfightclub/assets/share.jpg">
+<meta property="og:url" content="https://yourfavwhitemex.github.io/cleeroyscockfightclub/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Cleeroy's Cock Fight Club">
+<meta name="twitter:image" content="https://yourfavwhitemex.github.io/cleeroyscockfightclub/assets/share.jpg">
+<!--
+  CLEEROY'S COCK FIGHT CLUB - A MEXGAMING GAME
+  Fighters + arena: Rooster Fighters Complete Asset Pack (user's own pack).
+  UI controls, lettering, stars and glove art: Rubber Hose UI by Justin Finkelman, MIT
+  (github.com/finktheartist/rubber-hose-ui). Font: Patrick Hand by Patrick Wagesreiter, SIL OFL.
+-->
+<style>
+@font-face { font-family: 'Patrick Hand'; src: url(assets/patrick-hand.woff2) format('woff2'); font-display: block; }
+:root { --ink:#2b1b14; --paper:#efe3c4; --cream:#f8eed6; --red:#c8361a; --gold:#e8b23a; --blue:#3f6fa8; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin:0; background:var(--paper); color:var(--ink); font-family:'Patrick Hand', 'Comic Sans MS', cursive; overscroll-behavior:none; }
+body { min-height:100dvh; }
+body::before { content:''; position:fixed; inset:0; pointer-events:none; z-index:50;
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(60,35,15,.35) 100%); }
+#grain { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:51; opacity:.10; mix-blend-mode:multiply; }
+.screen { display:none; max-width:560px; margin:0 auto; padding:18px 16px 40px; animation: wob .35s ease-out; }
+.screen.on { display:block; }
+@keyframes wob { 0%{transform:scale(.96) rotate(-.6deg);opacity:0} 100%{transform:none;opacity:1} }
+.logo { display:block; width:100%; max-width:520px; height:auto; margin:4px auto 0; transform:rotate(-1.5deg); filter:drop-shadow(4px 6px 0 rgba(43,27,20,.55)); animation: sway 3s ease-in-out infinite alternate; }
+@keyframes sway { to { transform:rotate(1.5deg) translateY(-3px); } }
+h1 { font-size:58px; line-height:.9; margin:8px 0 2px; text-align:center; letter-spacing:1px; color:var(--red);
+  -webkit-text-stroke: 2.5px var(--ink); paint-order: stroke fill; text-shadow: 4px 4px 0 var(--ink); transform: rotate(-2deg); }
+.sub { text-align:center; font-size:20px; margin:6px 0 2px; }
+.cred { text-align:center; font-size:15px; letter-spacing:3px; opacity:.75; }
+.card { background:var(--cream); border:3.5px solid var(--ink); border-radius:18px 22px 16px 24px; padding:14px 16px; margin:16px 0;
+  box-shadow: 5px 6px 0 var(--ink); }
+label.lbl { font-size:19px; display:block; margin-bottom:2px; }
+hose-input { width:100%; max-width:340px; display:block; margin:-36px auto -14px; }
+details summary { cursor:pointer; font-size:18px; }
+textarea { width:100%; min-height:110px; font-family:inherit; font-size:16px; color:var(--ink); background:#fffaf0; border:2.5px solid var(--ink);
+  border-radius:10px; padding:8px; margin-top:8px; }
+.hint { font-size:15px; opacity:.8; margin:6px 0 0; }
+.cta { display:flex; align-items:center; justify-content:center; gap:6px; margin-top:6px; }
+.cta hose-button { width:150px; }
+.cta .ctl { font-size:30px; transform:rotate(-3deg); cursor:pointer; user-select:none; }
+.err { color:var(--red); text-align:center; min-height:22px; font-size:18px; }
+hose-progress { width:100%; max-width:330px; display:block; margin:10px auto 0; }
+#scanLine { text-align:center; font-size:22px; min-height:30px; }
+.vs { display:flex; gap:12px; align-items:flex-start; }
+.portrait { width:44%; flex:none; text-align:center; }
+.portrait canvas { width:100%; height:auto; background: radial-gradient(circle at 50% 60%, #fff6dc 0 45%, transparent 46%); }
+.portrait .who { font-size:19px; line-height:1.05; overflow-wrap:anywhere; }
+.portrait .cls { font-size:17px; color:var(--red); }
+.stats { flex:1; min-width:0; }
+.stat { margin:4px 0 7px; }
+.stat .row { display:flex; justify-content:space-between; font-size:19px; line-height:1; }
+.bar { height:14px; border:2.5px solid var(--ink); border-radius:8px; background:#fffaf0; overflow:hidden; margin-top:2px; }
+.bar i { display:block; height:100%; background:var(--red); border-right:2.5px solid var(--ink); transition: width .9s cubic-bezier(.3,1.6,.5,1); width:0; }
+.stat small { font-size:14px; opacity:.75; display:block; line-height:1.1; margin-top:1px; }
+.move { font-size:18px; margin-top:6px; }
+.guess { display:inline-block; font-size:13px; border:2px solid var(--red); color:var(--red); border-radius:6px; padding:0 5px; transform:rotate(-4deg); margin-left:4px; }
+.opp { display:flex; align-items:center; gap:10px; }
+.opp canvas { width:84px; flex:none; transform:scaleX(-1); }
+.btnrow { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:10px; }
+.ibtn { font-family:inherit; font-size:21px; color:var(--ink); background:var(--cream); border:3px solid var(--ink); border-radius:14px 16px 12px 18px;
+  padding:6px 16px; box-shadow:3px 4px 0 var(--ink); cursor:pointer; }
+.ibtn { text-decoration:none; display:inline-block; }
+.ibtn.big { background:var(--gold); font-size:26px; padding:8px 26px; }
+.ibtn:active { transform:translate(3px,4px); box-shadow:none; }
+/* fight */
+#fight { max-width:1080px; padding:0; }
+#stageWrap { position:relative; width:100%; max-height:calc(100dvh - 150px); aspect-ratio:1080/608; margin:0 auto; }
+#stage { width:100%; height:100%; display:block; background:#3a2214; border-bottom:4px solid var(--ink); touch-action:none; }
+#pad { display:flex; justify-content:space-between; align-items:center; padding:10px 12px calc(12px + env(safe-area-inset-bottom)); gap:10px;
+  user-select:none; -webkit-user-select:none; touch-action:none; }
+.cluster { display:flex; gap:9px; align-items:center; }
+.pb { width:62px; height:62px; border-radius:50%; border:3.5px solid var(--ink); background:var(--cream); box-shadow:3px 4px 0 var(--ink);
+  display:flex; align-items:center; justify-content:center; font-size:30px; position:relative; touch-action:none; }
+.pb img { width:72%; height:72%; object-fit:contain; pointer-events:none; }
+.pb span { position:absolute; bottom:-19px; font-size:14px; white-space:nowrap; }
+.pb.down { transform:translate(3px,4px); box-shadow:none; background:#f3d79a; }
+.pb.sp { background:#d9cdb0; opacity:.6; }
+.pb.sp.ready { background:var(--gold); opacity:1; animation: pulse .5s ease-in-out infinite alternate; }
+@keyframes pulse { to { transform:scale(1.08) rotate(4deg); } }
+.keys { text-align:center; font-size:14px; opacity:.7; padding:4px 0 10px; }
+#result { position:fixed; inset:0; display:none; align-items:center; justify-content:center; z-index:40; background:rgba(43,27,20,.45); }
+#result.on { display:flex; }
+#result .card { max-width:420px; width:calc(100% - 32px); text-align:center; animation: wob .4s ease-out; }
+#result h2 { font-size:44px; margin:4px 0; color:var(--red); -webkit-text-stroke:2px var(--ink); paint-order:stroke fill; transform:rotate(-2deg); }
+#result p { font-size:20px; margin:6px 0; }
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+footer { text-align:center; font-size:13px; opacity:.6; padding:14px; }
+#booth { padding:10px 14px calc(18px + env(safe-area-inset-bottom)); }
+#pbp { max-width:640px; margin:0 auto; min-height:84px; font-size:19px; line-height:1.3; }
+#pbp div { animation: wob .3s ease-out; }
+#pbp div:first-child { font-size:23px; }
+#pbp div:not(:first-child) { opacity:.55; }
+.style { font-size:17px; margin-top:4px; }
+.vsbig { text-align:center; font-size:52px; line-height:.8; margin:-4px 0; color:var(--gold); -webkit-text-stroke:2.5px var(--ink); paint-order:stroke fill; text-shadow:3px 3px 0 var(--ink); transform:rotate(-4deg); }
+.card .tag { font-size:15px; opacity:.7; }
+#cardB .portrait canvas { transform:scaleX(-1); }
+@media (max-width:599px) { #turnTip { display:block !important; font-size:17px; } }
+
+</style>
+</head>
+<body>
+<canvas id="grain" width="160" height="90"></canvas>
+
+<!-- TITLE / ENTER HANDLE -->
+<section class="screen on" id="title">
+  <img class="logo" src="assets/logo.webp" alt="Cleeroy's Cock Fight Club" width="1100" height="674">
+  <div class="sub">Two profiles. One ring. The AI does the fighting.</div>
+  <div class="cred">A MEXGAMING GAME</div>
+  <div class="card">
+    <label class="lbl" for="handle">Your @handle</label>
+    <hose-input id="handle" label="Your handle" placeholder="@yourhandle" maxlength="16" autocomplete="off"></hose-input>
+    <details style="margin-top:10px">
+      <summary>Paste your profile for real stats (optional)</summary>
+      <textarea id="paste" placeholder="Open the profile, select everything from the name down to the follower count, copy, and paste it here.&#10;&#10;Example:&#10;Victoria&#10;@yourfavwhitemex&#10;Making browser games.&#10;Joined March 2012&#10;512 Following  1,204 Followers&#10;8,431 posts"></textarea>
+    </details>
+  </div>
+  <div class="vsbig">VS</div>
+  <div class="card">
+    <label class="lbl" for="handle2">Opponent's @handle</label>
+    <hose-input id="handle2" label="Opponent's handle" placeholder="@theirhandle" maxlength="16" autocomplete="off"></hose-input>
+    <details style="margin-top:10px">
+      <summary>Paste their profile for real stats (optional)</summary>
+      <textarea id="paste2" placeholder="Open the profile, select everything from the name down to the follower count, copy, and paste it here.&#10;&#10;Example:&#10;Victoria&#10;@yourfavwhitemex&#10;Making browser games.&#10;Joined March 2012&#10;512 Following  1,204 Followers&#10;8,431 posts"></textarea>
+    </details>
+  </div>
+  <p class="hint" style="text-align:center">Followers, following, posts, join year and bio set the stats. Without a paste, a rooster is built from the handle alone.</p>
+  <div class="err" id="err"></div>
+  <div class="cta"><hose-button id="scanBtn">Scan both profiles</hose-button><div class="ctl" id="scanLbl">SCAN<br>BOTH!</div></div>
+</section>
+
+<!-- SCANNING -->
+<section class="screen" id="scan">
+  <h1 style="font-size:44px">SCANNING…</h1>
+  <div class="card">
+    <hose-progress id="prog" label="Scanning profile"></hose-progress>
+    <div id="scanLine"></div>
+  </div>
+</section>
+
+<!-- FIGHTER CARDS -->
+<section class="screen" id="cardScr">
+  <div class="card" id="cardA"></div>
+  <div class="vsbig">VS</div>
+  <div class="card" id="cardB"></div>
+  <div class="btnrow"><button class="ibtn big" id="fightBtn">WATCH THE FIGHT!</button><button class="ibtn" id="backBtn">Change matchup</button></div>
+</section>
+
+<!-- FIGHT -->
+<section class="screen" id="fight">
+  <div id="stageWrap"><canvas id="stage" width="1080" height="608"></canvas></div>
+  <div id="booth">
+    <div id="pbp" aria-live="polite"></div>
+    <div class="btnrow"><button class="ibtn" id="speedBtn">Speed 1x</button><button class="ibtn" id="skipBtn">Skip to the end</button></div>
+    <div class="keys" id="turnTip" style="display:none">Tip: turn your phone sideways for a bigger ring.</div>
+  </div>
+</section>
+
+<div id="result"><div class="card"><h2 id="rTitle"></h2><p id="rLine"></p>
+  <div class="btnrow"><button class="ibtn big" id="rematchBtn">Run it back</button><button class="ibtn" id="newOppBtn">New opponent</button><button class="ibtn" id="newProfBtn">New matchup</button></div>
+  <div class="btnrow"><a class="ibtn" id="shareBtn" target="_blank" rel="noopener" href="#">Share on X</a></div></div></div>
+
+<footer>A MEXGAMING GAME · Controls and lettering: Rubber Hose UI (MIT) · Patrick Hand font (OFL)</footer>
+
+<script src="vendor/input.js"></script>
+<script src="vendor/button.js"></script>
+<script src="vendor/progress.js"></script>
+<script>
+'use strict';
+// ---------- config ----------
+// A real X lookup needs a small server that keeps the API key (about $0.01 per profile on X's pay-per-use API).
+// Point this at it and it should answer GET ?u=handle with {followers, following, posts, joined, bio}.
+const PROXY_URL = '';
+// where the game lives, for share links
+const SITE = /github\.io$|victorianuestra\.com$/.test(location.hostname) ? location.origin + location.pathname : 'https://yourfavwhitemex.github.io/cleeroyscockfightclub/';
+
+const $ = (s) => document.querySelector(s);
+const W = 1080, H = 608, GROUND = 541, BX0 = 130, BX1 = 950, CELL_W = 288, CELL_H = 336, AX = 144, AY = 300, SC = 0.75;
+
+// ---------- seeded random ----------
+function hashStr(s) { let h = 2166136261; for (const c of s) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+// ---------- fighters ----------
+const ROOSTERS = {
+  dickson:   { name: 'Mr. Richard Dickson', title: 'THE EXECUTIVE', move: 'Town Hall Slam',
+    words: ['founder','ceo','investor','vc','business','entrepreneur','realtor','real estate','sales','marketing','finance','broker','consultant','agency','brand','startup','owner','llc','realty','dm for','mortgage','money'] },
+  'gold-comb': { name: 'Gold Comb', title: 'THE GYM RAT', move: 'Flash Clothesline',
+    words: ['gym','fitness','lift','athlete','sports','runner','boxing','mma','bjj','football','basketball','soccer','golf','protein','gains','trainer','coach','marathon','dodgers','lakers','hoops','workout'] },
+  halo:      { name: 'Halo', title: 'THE SAINT', move: 'Halo Elbow Drop',
+    words: ['god','jesus','blessed','faith','christian','mom','dad','husband','wife','family','teacher','nurse','kind','love','grateful','pastor','volunteer','mama','papa','proud','church'] },
+  horned:    { name: 'Horned', title: 'THE ANON', move: 'Hellfire Dropkick',
+    words: ['dev','developer','engineer','code','coder','hacker','crypto','web3','nft','degen','anon','gamer','gaming','games','memes','shitpost','ai','linux','rust','bitcoin','btc','eth','solana','javascript','indie'] },
+  monocle:   { name: 'Monocle', title: 'THE CRITIC', move: 'Hat Trick Toss',
+    words: ['artist','art','writer','author','journalist','news','editor','film','music','producer','poet','designer','photographer','opinions','takes','critic','podcast','history','books','reader','dj','creative'] },
+};
+const IDS = Object.keys(ROOSTERS);
+const CLIPS = {
+  idle: { s: 'base', f: [[0,150],[1,120],[2,150],[3,120]], loop: 1 },
+  walk: { s: 'base', f: [[4,90],[5,90],[6,90],[7,90]], loop: 1 },
+  jump: { s: 'base', f: [[8,90],[9,95],[10,130],[11,105]] },
+  punch: { s: 'combat', f: [[0,75],[1,85],[2,70],[3,110]], imp: 2 },
+  kick: { s: 'combat', f: [[4,75],[5,110],[6,85],[7,120]], imp: 2 },
+  block: { s: 'combat', f: [[8,160]], loop: 1 },
+  hit: { s: 'combat', f: [[9,130]], loop: 1 },
+  knockdown: { s: 'combat', f: [[10,150],[11,220]] },
+  down: { s: 'combat', f: [[11,160]], loop: 1 },
+  getup: { s: 'wrestling', f: [[11,260]] },
+  tko: { s: 'tko', f: [[0,170],[1,80],[2,80],[3,90],[4,110],[5,115],[6,135],[7,130]] },
+};
+// wrestling specials from the pack's sprites.json: [attackerIndex, ms, ax, ay, defSheet, defIndex, dx, dy, defFlip, defenderInFront]
+const B='base', C='combat', R='wrestling';
+const MOVES = {
+  dickson: { imp: 5, f: [[0,110,0,0,B,0,224,0,1,0],[1,90,20,0,B,0,210,0,1,0],[2,100,38,0,R,8,218,0,1,1],[3,105,53,0,R,9,168,-105,0,1],[4,140,55,0,R,9,132,-229,0,1],[5,115,79,0,C,11,323,0,1,1],[6,185,88,0,C,11,347,0,1,1],[7,120,80,0,C,11,347,0,1,0]] },
+  'gold-comb': { imp: 4, f: [[0,105,0,0,B,0,332,0,1,0],[1,80,12,0,B,0,332,0,1,0],[2,75,65,0,B,0,332,0,1,0],[3,72,111,0,B,0,332,0,1,0],[4,106,148,0,R,10,356,-27,1,0],[5,110,177,0,R,10,430,-41,1,0],[6,145,186,0,C,11,497,0,1,0],[7,125,179,0,C,11,497,0,1,0]] },
+  monocle: { imp: 7, f: [[0,105,0,0,B,0,221,0,1,0],[1,90,20,0,R,8,214,0,1,0],[2,95,43,0,R,8,215,0,1,0],[3,96,64,0,R,9,167,-123,0,1],[4,94,80,0,R,9,213,-174,0,1],[5,118,104,0,R,9,368,-210,0,1],[6,122,126,0,R,10,462,-74,1,0],[7,165,115,0,C,11,513,0,1,0]] },
+  halo: { imp: 6, f: [[0,100,0,0,C,11,332,0,1,0],[1,94,8,0,C,11,332,0,1,0],[2,90,28,0,C,11,332,0,1,0],[3,90,54,-60,C,11,332,0,1,0],[4,90,105,-145,C,11,332,0,1,0],[5,90,162,-105,C,11,332,0,1,0],[6,148,207,-29,C,11,345,0,1,0],[7,144,188,0,C,11,355,0,1,0]] },
+  horned: { imp: 5, f: [[0,100,0,0,B,0,455,0,1,0],[1,82,37,0,B,0,455,0,1,0],[2,82,101,0,B,0,455,0,1,0],[3,80,151,0,B,0,455,0,1,0],[4,89,202,-80,B,0,455,0,1,0],[5,106,251,-104,R,10,498,-38,1,0],[6,100,276,-47,R,10,567,-31,1,0],[7,160,284,0,C,11,630,0,1,0]] },
+};
+// how far the grab reaches: the defender's first offset, in game pixels
+const grabReach = (id) => MOVES[id].f[0][6] * SC + 40;
+
+// ---------- images ----------
+const IMG = {};
+function img(src) { if (!IMG[src]) { const i = new Image(); i.src = src; IMG[src] = i; i.p = new Promise((r) => { i.onload = r; i.onerror = r; }); } return IMG[src]; }
+const sheet = (id, s) => img(`assets/${id}-${s}.webp`);
+const loadFighter = (id) => Promise.all(['base','combat','tko','wrestling'].map((s) => sheet(id, s).p));
+const ART = {}; ['sfx-bop','sfx-pop','sfx-splat','sfx-ding','star-0','star-1','spark','puff'].forEach((n) => ART[n] = img(`assets/hose-${n}.webp`));
+const ARENA = img('assets/arena.webp');
+
+function drawCell(g, id, s, idx, x, y, face, alpha = 1) {
+  const im = sheet(id, s); if (!im.complete || !im.naturalWidth) return;
+  const col = idx % 4, row = Math.floor(idx / 4);
+  g.save(); g.globalAlpha = alpha; g.translate(x, y); if (face < 0) g.scale(-1, 1);
+  g.drawImage(im, col * CELL_W, row * CELL_H, CELL_W, CELL_H, -AX, -AY, CELL_W, CELL_H);
+  g.restore();
+}
+
+// ---------- profile parsing and stats ----------
+function num(s) { if (!s) return null; s = s.replace(/,/g, '').trim(); const m = s.match(/^([\d.]+)\s*([KkMm])?/); if (!m) return null; let v = parseFloat(m[1]); if (m[2]) v *= /k/i.test(m[2]) ? 1e3 : 1e6; return Math.round(v); }
+function parseProfile(t) {
+  const out = {}; if (!t || !t.trim()) return out;
+  const n = (re) => { const m = t.match(re); return m ? num(m[1]) : null; };
+  out.following = n(/([\d.,]+\s*[KkMm]?)\s*Following/i);
+  out.followers = n(/([\d.,]+\s*[KkMm]?)\s*Followers/i);
+  out.posts = n(/([\d.,]+\s*[KkMm]?)\s*(?:posts|tweets)/i);
+  const j = t.match(/Joined\s+(?:[A-Za-z]+\s+)?(\d{4})/i); if (j) out.joined = +j[1];
+  out.bio = t.split('\n').filter((l) => !/Following|Followers|posts|tweets|Joined|^@\w+$/i.test(l)).join(' ').trim();
+  Object.keys(out).forEach((k) => (out[k] === null || out[k] === '') && delete out[k]);
+  return out;
+}
+function pickRooster(bio, r) {
+  const b = ' ' + (bio || '').toLowerCase() + ' '; let best = null, bs = 0;
+  for (const id of IDS) { let s = 0; for (const w of ROOSTERS[id].words) if (b.includes(w.length <= 3 ? ` ${w} ` : w) || b.includes(`#${w}`)) s++; if (s > bs) { bs = s; best = id; } }
+  return best || IDS[Math.floor(r() * IDS.length)];
+}
+function buildFighter(handle, prof = {}, avoid = null) {
+  const r = rng(hashStr(handle.toLowerCase()));
+  const guessed = {};
+  const g = (k, f) => { if (prof[k] == null) { guessed[k] = 1; return f(); } return prof[k]; };
+  const followers = g('followers', () => Math.round(Math.pow(10, 1 + r() * 3.6)));
+  const following = g('following', () => Math.round(Math.pow(10, 1.6 + r() * 2)));
+  const posts = g('posts', () => Math.round(Math.pow(10, 1.5 + r() * 3.2)));
+  const joined = g('joined', () => 2008 + Math.floor(r() * 17));
+  const bio = prof.bio || '';
+  const years = Math.max(0, new Date().getFullYear() - joined);
+  const jit = () => Math.round((r() - .5) * 8);
+  const emoji = (bio.match(/\p{Extended_Pictographic}/gu) || []).length;
+  let id = pickRooster(bio, r); if (id === avoid) id = IDS[(IDS.indexOf(id) + 1 + Math.floor(r() * 4)) % IDS.length];
+  const kw = IDS.reduce((s, k) => s + ROOSTERS[k].words.filter((w) => bio.toLowerCase().includes(w)).length, 0);
+  const stats = {
+    POWER: clamp(Math.round(15 + Math.log10(followers + 1) * 14) + jit(), 8, 99),
+    SPEED: clamp(Math.round(15 + Math.log10(posts + 1) * 13) + jit(), 8, 99),
+    GRIT: clamp(Math.round(20 + years * 5.5) + jit(), 8, 99),
+    CLOUT: clamp(Math.round(50 + Math.log10((followers + 1) / Math.max(1, following)) * 22) + jit(), 5, 99),
+    SWAG: clamp(bio ? Math.round(22 + Math.min(30, bio.length / 4) + Math.min(30, emoji * 6) + Math.min(24, kw * 6)) + jit() : 30 + Math.round(r() * 40), 8, 99),
+  };
+  const why = {
+    POWER: `${followers.toLocaleString()} followers`,
+    SPEED: `${posts.toLocaleString()} posts`,
+    GRIT: `on here since ${joined}`,
+    CLOUT: `ratio ${(followers / Math.max(1, following)).toFixed(2)}`,
+    SWAG: bio ? `bio: ${bio.length} letters, ${emoji} emoji` : 'no bio pasted',
+  };
+  const gk = { POWER: 'followers', SPEED: 'posts', GRIT: 'joined', CLOUT: 'followers', SWAG: 'bio' };
+  return { handle, id, stats, why, guessed: (k) => !!guessed[gk[k]] || (k === 'SWAG' && !bio) };
+}
+const STYLES = {
+  POWER: ['Haymaker', 'loads up big kicks and swings for the fences'],
+  SPEED: ['Speedster', 'jabs fast and never stops moving'],
+  GRIT: ['Turtle', 'blocks everything and waits for an opening'],
+  CLOUT: ['Showboat', 'fishes for crits and plays to the crowd'],
+  SWAG: ['Hype Machine', 'builds the special meter and goes for the big move'],
+};
+// style = the stat furthest above a typical account, so long-time posters aren't all Turtles
+const TYPICAL = { POWER: 45, SPEED: 55, GRIT: 62, CLOUT: 50, SWAG: 50 };
+function styleOf(F) { const top = Object.entries(F.stats).sort((a, b) => (b[1] - TYPICAL[b[0]]) - (a[1] - TYPICAL[a[0]]))[0][0]; return { key: top, name: STYLES[top][0], how: STYLES[top][1] }; }
+
+// ---------- sound (synthesized cartoon noises) ----------
+let AC = null;
+function ac() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (AC && AC.state === 'suspended') AC.resume(); return AC; }
+function tone({ type = 'sine', f0, f1 = f0, dur = .2, vol = .3, vib = 0, vibF = 12, at = 0 }) {
+  const a = ac(); if (!a) return; const t = a.currentTime + at;
+  const o = a.createOscillator(), gn = a.createGain(); o.type = type;
+  o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+  if (vib) { const l = a.createOscillator(), lg = a.createGain(); l.frequency.value = vibF; lg.gain.value = vib; l.connect(lg); lg.connect(o.frequency); l.start(t); l.stop(t + dur); }
+  gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(vol, t + .008); gn.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(gn); gn.connect(a.destination); o.start(t); o.stop(t + dur + .02);
+}
+function noise({ dur = .15, vol = .25, freq = 1200, q = 1, at = 0 }) {
+  const a = ac(); if (!a) return; const t = a.currentTime + at;
+  const buf = a.createBuffer(1, Math.ceil(a.sampleRate * dur), a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 2;
+  const s = a.createBufferSource(), f = a.createBiquadFilter(), gn = a.createGain(); s.buffer = buf; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q; gn.gain.value = vol;
+  s.connect(f); f.connect(gn); gn.connect(a.destination); s.start(t);
+}
+const SFX = {
+  bonk: () => { tone({ f0: 620, f1: 150, dur: .14, vol: .35 }); noise({ dur: .06, vol: .25, freq: 2500 }); },
+  thud: () => { tone({ f0: 190, f1: 45, dur: .22, vol: .5 }); noise({ dur: .12, vol: .35, freq: 600 }); },
+  block: () => { tone({ type: 'triangle', f0: 980, f1: 900, dur: .06, vol: .3 }); tone({ type: 'triangle', f0: 1500, dur: .04, vol: .15, at: .01 }); },
+  whiff: () => noise({ dur: .12, vol: .12, freq: 3200, q: .7 }),
+  boing: () => tone({ f0: 170, f1: 460, dur: .35, vol: .25, vib: 40, vibF: 16 }),
+  whistleUp: () => tone({ f0: 380, f1: 1700, dur: .5, vol: .2, vib: 25, vibF: 9 }),
+  whistleDown: () => tone({ f0: 1800, f1: 160, dur: 1.1, vol: .22, vib: 30, vibF: 7 }),
+  crash: () => { noise({ dur: .5, vol: .45, freq: 900, q: .5 }); tone({ f0: 120, f1: 35, dur: .4, vol: .5 }); },
+  bell: () => [1, 2.76, 5.4, 8.93].forEach((m, i) => tone({ f0: 620 * m, dur: 1.4 - i * .25, vol: .22 / (i + 1) })),
+  pop: () => tone({ f0: 900, f1: 1300, dur: .07, vol: .2 }),
+  crit: () => { SFX.bonk(); tone({ type: 'square', f0: 1200, f1: 2400, dur: .18, vol: .08, at: .03 }); },
+  tick: () => tone({ type: 'triangle', f0: 1500, dur: .03, vol: .08 }),
+};
+
+// ---------- screens ----------
+function show(id) { document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id === id)); window.scrollTo(0, 0); running = id === 'fight'; }
+
+let player = null, cpu = null, cpuName = null;
+const handleEl = $('#handle'), handle2El = $('#handle2');
+const clean = (el) => (el.value || '').trim().replace(/^@+/, '');
+
+async function lookup(h) {
+  if (!PROXY_URL) return null;
+  try { const r = await fetch(`${PROXY_URL}?u=${encodeURIComponent(h)}`); if (!r.ok) return null; return await r.json(); } catch (e) { return null; }
+}
+
+async function startScan() {
+  ac(); SFX.pop();
+  const h = clean(handleEl), h2 = clean(handle2El), ok = (x) => /^[A-Za-z0-9_]{1,15}$/.test(x);
+  if (!ok(h)) { $('#err').textContent = 'Type your handle: letters, numbers and _ only, up to 15.'; return; }
+  if (!ok(h2)) { $('#err').textContent = 'Type your opponent\'s handle: letters, numbers and _ only, up to 15.'; return; }
+  if (h.toLowerCase() === h2.toLowerCase()) { $('#err').textContent = 'Pick someone else to fight. Self-beef is not allowed in the barn.'; return; }
+  $('#err').textContent = '';
+  show('scan');
+  const prog = $('#prog'); prog.reset && prog.reset(); prog.set && prog.set(0, true);
+  const lines = [`Counting @${h}'s followers…`, `Counting @${h2}'s followers…`, 'Measuring both ratios…', 'Reading the bios…', 'Checking who\'s been posting longer…', 'Picking the roosters…'];
+  const live = Promise.all([lookup(h), lookup(h2)]);
+  for (let i = 0; i < lines.length; i++) { $('#scanLine').textContent = lines[i]; prog.set && prog.set((i + 1) / lines.length); SFX.tick(); await wait(470); }
+  const [l1, l2] = await live;
+  player = buildFighter(h, Object.assign(parseProfile($('#paste').value), l1 || {}));
+  cpu = buildFighter(h2, Object.assign(parseProfile($('#paste2').value), l2 || {}), player.id);
+  cpuName = h2;
+  await wait(450);
+  renderCard();
+  show('cardScr');
+}
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+function fighterCard(F, tag) {
+  const R = ROOSTERS[F.id], st = styleOf(F);
+  return `<div class="tag">${tag}</div><div class="vs">
+    <div class="portrait"><canvas width="288" height="336"></canvas>
+      <div class="who">@${F.handle}</div><div class="cls">${R.title} · ${R.name}</div></div>
+    <div class="stats">${Object.entries(F.stats).map(([k, v]) =>
+      `<div class="stat"><div class="row"><span>${k}</span><b>${v}</b></div><div class="bar"><i data-w="${v}"></i></div><small>${F.why[k]}${F.guessed(k) ? '<span class="guess">GUESSED</span>' : ''}</small></div>`).join('')}</div>
+  </div>
+  <div class="move">Signature move: <b>${R.move}</b></div>
+  <div class="style">Fighting style: <b>${st.name}</b>, ${st.how}.</div>`;
+}
+function renderCard() {
+  $('#cardA').innerHTML = fighterCard(player, 'IN THIS CORNER');
+  $('#cardB').innerHTML = fighterCard(cpu, 'AND IN THIS CORNER');
+  requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('#cardScr .bar i').forEach((i) => i.style.width = i.dataset.w + '%')));
+  loadFighter(player.id); loadFighter(cpu.id);
+}
+// idle loops on the card
+(function portraits() {
+  const t = performance.now();
+  for (const [sel, f] of [['#cardA canvas', () => player], ['#cardB canvas', () => cpu]]) {
+    const F = f(); if (!F || !$('#cardScr').classList.contains('on')) continue;
+    const c = $(sel); if (!c) continue; const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height);
+    const fr = CLIPS.idle.f, i = Math.floor(t / 135) % fr.length;
+    drawCell(g, F.id, 'base', fr[i][0], 144, 316, 1);
+  }
+  requestAnimationFrame(portraits);
+})();
+
+// ---------- the fight ----------
+const cv = $('#stage'), g = cv.getContext('2d');
+let running = false, game = null;
+
+function makeBody(F, x, face, isCpu) {
+  const s = F.stats;
+  return {
+    F, id: F.id, x, y: 0, face, isCpu, hp: 140 + s.GRIT * .8, max: 140 + s.GRIT * .8, meter: 0, dispHp: 1,
+    walk: 150 + s.SPEED * 1.5, rate: .85 + s.SPEED / 330,
+    dmgP: 5 + s.POWER * .07, dmgK: 8 + s.POWER * .11, dmgS: 18 + s.POWER * .16 + s.SWAG * .06,
+    crit: .04 + s.CLOUT / 500, gain: 10 + s.SWAG / 6,
+    state: 'idle', clip: 'idle', fi: 0, ft: 0, timer: 0, hitDone: false, flash: 0, vx: 0,
+    ai: { next: 0, want: 0 },
+    st: (() => { const k = styleOf(F).key; return {
+      aggro: .4 + (s.SWAG + s.POWER) / 420 + (k === 'POWER' ? .12 : 0),
+      guard: .12 + s.GRIT / 300 + (k === 'GRIT' ? .18 : 0),
+      kick: .22 + s.POWER / 330 + (k === 'POWER' ? .15 : 0) - (k === 'SPEED' ? .12 : 0),
+      think: Math.max(.09, .34 - s.SPEED / 380 - (k === 'SPEED' ? .05 : 0)),
+      hop: .02 + (k === 'SPEED' || k === 'CLOUT' ? .06 : 0) }; })(),
+  };
+}
+function setClip(b, name) { b.clip = name; b.fi = 0; b.ft = 0; b.hitDone = false; }
+function setState(b, st, clip = st, timer = 0) { b.state = st; setClip(b, clip); b.timer = timer; }
+
+function startFight() {
+  ac();
+  const P = makeBody(player, 340, 1, false), Cc = makeBody(cpu, 740, -1, true);
+  game = { speed: game ? game.speed : 1, P, C: Cc, t: 0, clock: 60, phase: 'intro', fx: [], words: [], shake: 0, stop: 0, slow: 1, special: null, over: false, endT: 0, msg: null };
+  keys.clear(); for (const k in buf) delete buf[k]; $('#pbp').innerHTML = ''; $('#result').classList.remove('on');
+  if (game.speed > 4) game.speed = 1; $('#speedBtn').textContent = `Speed ${game.speed}x`;
+  show('fight');
+  Promise.all([loadFighter(player.id), loadFighter(cpu.id), ARENA.p]).then(() => { last = performance.now(); });
+}
+
+// input
+const keys = new Set(); const buf = {};
+const press = (k) => { buf[k] = performance.now(); };
+const buffered = (k) => performance.now() - (buf[k] || -1e9) < 240;
+const KEYMAP = { ArrowLeft: 'left', a: 'left', A: 'left', ArrowRight: 'right', d: 'right', D: 'right', ArrowUp: 'up', w: 'up', W: 'up', j: 'punch', J: 'punch', k: 'kick', K: 'kick', l: 'block', L: 'block', ' ': 'special' };
+addEventListener('keydown', (e) => { const k = KEYMAP[e.key]; if (!k || !running) return; e.preventDefault(); if (!keys.has(k)) press(k); keys.add(k); });
+addEventListener('keyup', (e) => { const k = KEYMAP[e.key]; if (k) keys.delete(k); });
+document.querySelectorAll('.pb').forEach((b) => {
+  const k = b.dataset.k;
+  const on = (e) => { e.preventDefault(); ac(); b.setPointerCapture && b.setPointerCapture(e.pointerId); if (!keys.has(k)) press(k); keys.add(k); b.classList.add('down'); };
+  const off = () => { keys.delete(k); b.classList.remove('down'); };
+  b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('lostpointercapture', off);
+  b.addEventListener('contextmenu', (e) => e.preventDefault());
+});
+
+const FREE = new Set(['idle', 'walk', 'block']);
+function act(b, o, want) {
+  // want: {left,right,up,punch,kick,block,special}
+  if (!FREE.has(b.state)) return;
+  if (want.special && b.meter >= 100) {
+    if (Math.abs(o.x - b.x) <= grabReach(b.id) && !['knockdown', 'down', 'tko', 'ko', 'getup'].includes(o.state)) { startSpecial(b, o); return 'special'; }
+    return 'special';
+  }
+  if (want.punch) { setState(b, 'punch'); SFX.whiff(); return 'punch'; }
+  if (want.kick) { setState(b, 'kick'); SFX.whiff(); return 'kick'; }
+  if (want.up) { setState(b, 'jump'); b.vx = (want.right ? 1 : want.left ? -1 : 0) * b.walk * .9; SFX.boing(); return 'up'; }
+  if (want.block) { if (b.state !== 'block') setState(b, 'block'); return; }
+  const dir = (want.right ? 1 : 0) - (want.left ? 1 : 0);
+  if (dir) { if (b.state !== 'walk') setState(b, 'walk'); b.x += dir * b.walk * game.dt; }
+  else if (b.state !== 'idle') setState(b, 'idle');
+}
+
+// both roosters are driven by this; each one's habits come from its stats (b.st)
+function cpuThink(b, o) {
+  const ai = b.ai, st = b.st, d = Math.abs(o.x - b.x), R = Math.random;
+  ai.next -= game.dt;
+  if (ai.next <= 0) {
+    ai.next = st.think * (.6 + R() * .8);
+    const toward = o.x > b.x ? 'right' : 'left', away = toward === 'right' ? 'left' : 'right';
+    const oAtk = o.state === 'punch' || o.state === 'kick', hurt = b.hp / b.max < .3;
+    const w = {};
+    if (b.meter >= 100 && d < grabReach(b.id) - 10 && R() < .85) w.special = 1;
+    else if (b.meter >= 100 && d < grabReach(b.id) + 160) w[toward] = 1;
+    else if (oAtk && d < 230 && R() < st.guard + (hurt ? .15 : 0)) w.block = 1;
+    else if (d > 175) { if (R() < st.aggro + .25) w[toward] = 1; else w.block = R() < st.guard; if (R() < st.hop) w.up = 1; }
+    else {
+      const r = R();
+      if (r < st.aggro) w[R() < st.kick ? 'kick' : 'punch'] = 1;
+      else if (r < st.aggro + st.guard * .5) w.block = 1;
+      else if (r < st.aggro + st.guard * .5 + .12) w[away] = 1;
+      else if (R() < st.hop) w.up = 1;
+    }
+    ai.want = w; ai.hold = w.block ? .3 + R() * .35 : w.left || w.right ? .2 + R() * .35 : 0;
+  }
+  const w = ai.want || {};
+  if (ai.hold > 0) ai.hold -= game.dt;
+  const out = { left: w.left && ai.hold > 0, right: w.right && ai.hold > 0, block: w.block && ai.hold > 0, punch: w.punch, kick: w.kick, up: w.up, special: w.special };
+  if (w.punch || w.kick || w.up || w.special) ai.want = {};
+  return out;
+}
+
+function stepBody(b, o) {
+  const clip = CLIPS[b.clip]; const fast = ['punch', 'kick', 'walk', 'jump'].includes(b.clip) ? b.rate : 1;
+  b.ft += game.dt * 1000 * fast;
+  while (b.ft >= clip.f[b.fi][1]) {
+    b.ft -= clip.f[b.fi][1];
+    if (b.fi < clip.f.length - 1) { b.fi++; if (clip.imp === b.fi && !b.hitDone) { b.hitDone = true; strike(b, o, b.clip); } }
+    else if (clip.loop) b.fi = 0;
+    else { b.ft = 0; clipEnd(b, o); break; }
+  }
+  if (b.state === 'jump') { b.x += b.vx * game.dt; }
+  if (b.timer > 0) { b.timer -= game.dt; if (b.timer <= 0) timerEnd(b); }
+  if (b.flash > 0) b.flash -= game.dt;
+}
+function clipEnd(b) {
+  switch (b.state) {
+    case 'punch': case 'kick': case 'jump': case 'getup': setState(b, 'idle'); break;
+    case 'knockdown': setState(b, 'down', 'down', .7); break;
+    case 'ko': if (b.clip === 'knockdown') setClip(b, 'tko'); else if (b.clip === 'tko') { setClip(b, 'down'); game.endT = game.t + .9; } break;
+    default: b.fi = CLIPS[b.clip].f.length - 1;
+  }
+}
+function timerEnd(b) {
+  if (b.state === 'hit') setState(b, 'idle');
+  else if (b.state === 'down') setState(b, 'getup');
+}
+
+function strike(a, d, kind) {
+  const dist = Math.abs(d.x - a.x), reach = kind === 'kick' ? 205 : 185, facing = Math.sign(d.x - a.x) === a.face;
+  if (dist > reach || !facing || ['knockdown', 'down', 'ko', 'getup'].includes(d.state)) return;
+  if (d.state === 'jump' && (d.fi === 1 || d.fi === 2) && kind === 'punch') { word('MISSED!', d.x, GROUND - 330, 30, .7); return; }
+  const cx = (a.x + d.x) / 2 + a.face * 30, cy = GROUND - (kind === 'kick' ? 150 : 205);
+  let dmg = kind === 'kick' ? a.dmgK : a.dmgP;
+  if (d.state === 'block' && d.face === -a.face) {
+    d.hp -= dmg * .15; d.x += a.face * 18; a.meter = Math.min(100, a.meter + 3); d.meter = Math.min(100, d.meter + 6);
+    SFX.block(); puff(cx, cy, 3); if (Math.random() < .35) call(pick([`${at(d)} covers up.`, `Blocked! ${at(d)} isn't falling for it.`, `${at(d)} eats it on the gloves.`])); word('BLOCKED', cx, cy - 70, 28, .6); game.stop = .04;
+    return checkKO(d);
+  }
+  const crit = Math.random() < a.crit; if (crit) dmg *= 1.75;
+  d.hp -= dmg; d.flash = .12; d.x += a.face * (kind === 'kick' ? 46 : 30);
+  a.meter = Math.min(100, a.meter + a.gain * (kind === 'kick' ? 1.3 : 1)); d.meter = Math.min(100, d.meter + 5);
+  game.stop = crit ? .14 : .06; game.shake = crit ? 14 : kind === 'kick' ? 9 : 5;
+  (crit ? SFX.crit : kind === 'kick' ? SFX.thud : SFX.bonk)();
+  art(kind === 'kick' ? 'sfx-splat' : 'sfx-bop', cx, cy - 80, kind === 'kick' ? 210 : 180);
+  if (crit) { word("RATIO'D!", cx, cy - 175, 52, 1.1, '#c8361a'); call(`RATIO'D! ${at(a)} lands a critical ${kind} for ${Math.round(dmg)}.`); }
+  else if (Math.random() < .4) call(kind === 'kick' ? pick([`${at(a)} plants a kick in the ribs.`, `Big boot from ${at(a)}!`, `${at(a)} kicks like a mule.`]) : pick([`${at(a)} pops a jab.`, `${at(a)} finds the beak.`, `Clean punch from ${at(a)}.`]));
+  stars(cx, cy, crit ? 9 : 5);
+  if (d.hp <= 0) return checkKO(d);
+  if (kind === 'kick' && (crit || Math.random() < .22)) { setState(d, 'knockdown'); SFX.crash(); call(`DOWN GOES ${at(d).toUpperCase()}!`); }
+  else setState(d, 'hit', 'hit', crit ? .38 : .26);
+}
+function checkKO(d) { if (d.hp > 0 || game.over) return; d.hp = 0; KO(d); }
+function KO(d) {
+  game.over = true; game.phase = 'ko'; game.slow = .35; game.koT = game.t;
+  setState(d, 'ko', d.clip === 'down' ? 'tko' : 'knockdown');
+  SFX.whistleDown(); setTimeout(SFX.crash, 600);
+  word('K.O.!', W / 2, 230, 150, 2.2, '#c8361a'); call(`K.O.! ${at(d)} is out cold. The barn goes nuts.`);
+}
+
+// specials: the pack's wrestling moves, both fighters driven by its frame table
+function startSpecial(a, d) {
+  a.meter = 0; game.special = { a, d, i: 0, t: 0, x0: a.x, face: a.face, hit: false };
+  a.state = 'special'; d.state = 'grabbed';
+  call(`${at(a)} goes for the ${ROOSTERS[a.id].move}!`); SFX.whistleUp(); word(ROOSTERS[a.id].move.toUpperCase() + '!', W / 2, 150, 54, 1.3, '#e8b23a');
+}
+function stepSpecial() {
+  const s = game.special, mv = MOVES[s.a.id];
+  s.t += game.dt * 1000;
+  while (s.t >= mv.f[s.i][1]) {
+    s.t -= mv.f[s.i][1];
+    if (s.i === mv.imp && !s.hit) {
+      s.hit = true; const p = specialPos(s);
+      s.d.hp -= s.a.dmgS; s.d.flash = .15; game.shake = 18; game.stop = .16;
+      SFX.crash(); art('sfx-pop', p.dx, GROUND - 230, 250); stars(p.dx, GROUND - 120, 10);
+    }
+    if (s.i < mv.f.length - 1) s.i++;
+    else return endSpecial();
+  }
+}
+function specialPos(s) {
+  const f = MOVES[s.a.id].f[s.i];
+  return { ax: s.x0 + s.face * f[2] * SC, ay: f[3] * SC, dx: s.x0 + s.face * f[6] * SC, dy: f[7] * SC, dface: s.face * (f[8] ? -1 : 1), dsheet: f[4], didx: f[5], dfront: f[9] };
+}
+function endSpecial() {
+  const s = game.special; const p = specialPos(s); game.special = null;
+  s.a.x = p.ax; s.d.x = p.dx; setState(s.a, 'idle');
+  if (s.d.hp <= 0) { s.d.hp = 0; s.d.clip = 'down'; KO(s.d); }
+  else setState(s.d, 'down', 'down', .45);
+}
+
+// play-by-play
+const at = (b) => '@' + b.F.handle;
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+function call(text) { const el = $('#pbp'); const d = document.createElement('div'); d.textContent = text; el.prepend(d); while (el.children.length > 3) el.lastChild.remove(); }
+// effects
+function art(name, x, y, w, life = .6) { game.words.push({ img: ART[name], x, y, w, life, t: 0, rot: (Math.random() - .5) * .3 }); }
+function word(text, x, y, size, life = .8, col = '#2b1b14') { game.words.push({ text, x, y, size, life, t: 0, rot: (Math.random() - .5) * .14, col }); }
+function stars(x, y, n) { for (let i = 0; i < n; i++) { const a = -Math.PI * (.1 + .8 * Math.random()); const v = 260 + Math.random() * 320; game.fx.push({ img: ART[Math.random() < .35 ? 'star-0' : Math.random() < .5 ? 'star-1' : 'spark'], x, y, vx: Math.cos(a) * v * (Math.random() < .5 ? -1 : 1), vy: Math.sin(a) * v, s: 26 + Math.random() * 30, life: .7, t: 0, spin: (Math.random() - .5) * 10 }); } }
+function puff(x, y, n) { for (let i = 0; i < n; i++) game.fx.push({ img: ART.puff, x, y, vx: (Math.random() - .5) * 160, vy: -60 - Math.random() * 80, s: 40 + Math.random() * 25, life: .45, t: 0, spin: 0, g: 0 }); }
+
+let last = performance.now();
+function frame(now) {
+  requestAnimationFrame(frame);
+  const raw = Math.min(.05, (now - last) / 1000); last = now;
+  if (!running || !game) return;
+  if (game.stop > 0) { game.stop -= raw * game.speed; draw(); return; }
+  game.dt = raw * game.slow * game.speed; game.t += game.dt;
+  update(); draw();
+}
+requestAnimationFrame(frame);
+
+function update() {
+  const { P, C: Cc } = game;
+  if (game.phase === 'intro') {
+    if (!game.rang && game.t > .35) { game.rang = 1; SFX.bell(); art('sfx-ding', W / 2, 200, 300, 1.1); }
+    if (!game.said && game.t > 1.35) { game.said = 1; word('FIGHT!', W / 2, 230, 130, .9, '#c8361a'); call(`${at(P)} (${styleOf(P.F).name}) vs ${at(Cc)} (${styleOf(Cc.F).name}). Here we go!`); }
+    if (game.t > 1.6) game.phase = 'fight';
+  }
+  if (game.phase === 'fight' && !game.special) {
+    act(P, Cc, cpuThink(P, Cc)); act(Cc, P, cpuThink(Cc, P));
+    game.clock -= game.dt;
+    if (game.clock <= 0) { game.clock = 0; timeUp(); }
+  }
+  if (game.special) stepSpecial();
+  else {
+    for (const [b, o] of [[P, Cc], [Cc, P]]) { stepBody(b, o); if (FREE.has(b.state)) b.face = o.x > b.x ? 1 : -1; }
+    // keep them apart and inside the ropes
+    const gap = Math.abs(P.x - Cc.x), minGap = 118;
+    if (gap < minGap && !['ko'].includes(P.state) && !['ko'].includes(Cc.state)) { const push = (minGap - gap) / 2, s = P.x < Cc.x ? -1 : 1; P.x += s * push; Cc.x -= s * push; }
+    P.x = clamp(P.x, BX0, BX1); Cc.x = clamp(Cc.x, BX0, BX1);
+  }
+  if (game.slow < 1 && game.t - game.koT > .3) game.slow = 1;
+  for (const b of [P, Cc]) b.dispHp += ((b.hp / b.max) - b.dispHp) * Math.min(1, game.dt * 6);
+  game.shake *= Math.pow(.02, game.dt);
+  game.fx = game.fx.filter((f) => (f.t += game.dt) < f.life && ((f.x += f.vx * game.dt), (f.y += f.vy * game.dt), (f.vy += (f.g ?? 1200) * game.dt), true));
+  game.words = game.words.filter((w) => (w.t += game.dt) < w.life);
+  if (game.over && game.endT && game.t > game.endT && !game.shown) { game.shown = 1; finish(); }
+}
+function timeUp() {
+  if (game.over) return; game.over = true; game.phase = 'ko';
+  word('TIME!', W / 2, 230, 140, 2, '#c8361a'); SFX.bell(); call('TIME! It goes to the judges.');
+  const loser = game.P.hp / game.P.max >= game.C.hp / game.C.max ? game.C : game.P;
+  game.timeLoser = loser; game.endT = game.t + 1.6;
+}
+function finish() {
+  const won = game.C.hp <= 0 || game.timeLoser === game.C;
+  SFX[won ? 'bell' : 'whistleDown']();
+  $('#rTitle').textContent = won ? '@' + player.handle + ' WINS!' : '@' + cpuName + ' WINS!';
+  $('#rLine').textContent = won
+    ? `Your ${ROOSTERS[player.id].name} beat @${cpuName}${game.timeLoser ? ' on points' : ''}. The barn goes wild.`
+    : `@${cpuName}'s ${ROOSTERS[cpu.id].name} got the better of yours${game.timeLoser ? ' on points' : ''}. Run it back, or post more and come back stronger.`;
+  const how = game.timeLoser ? 'on points' : 'by K.O.';
+  const txt = won ? `My rooster @${player.handle} just beat @${cpuName} ${how} in Cleeroy's Cock Fight Club 🐓🥊` : `@${cpuName}'s rooster just beat mine ${how} in Cleeroy's Cock Fight Club 🐓 Run it back?`;
+  $('#shareBtn').href = `https://x.com/intent/tweet?text=${encodeURIComponent(txt)}&url=${encodeURIComponent(SITE)}`;
+  $('#result').classList.add('on');
+}
+
+// drawing
+function draw() {
+  g.save(); g.clearRect(0, 0, W, H);
+  if (game.shake > .5) g.translate((Math.random() - .5) * game.shake, (Math.random() - .5) * game.shake);
+  if (ARENA.complete) g.drawImage(ARENA, 0, 0, W, H);
+  const { P, C: Cc } = game;
+  // shadows
+  const sp = game.special && specialPos(game.special);
+  for (const [x, up] of sp ? [[sp.ax, sp.ay], [sp.dx, sp.dy]] : [[P.x, 0], [Cc.x, 0]]) { const k = 1 / (1 - up / 300); g.fillStyle = `rgba(40,20,10,${.28 * k})`; g.beginPath(); g.ellipse(x, GROUND + 2, 70 * k, 13 * k, 0, 0, Math.PI * 2); g.fill(); }
+  if (game.special) {
+    const s = game.special, p = specialPos(s), mv = MOVES[s.a.id].f[s.i];
+    const drawA = () => drawCell(g, s.a.id, 'wrestling', mv[0], p.ax, GROUND + p.ay, s.face);
+    const drawD = () => drawBody(s.d, p.dsheet, p.didx, p.dx, GROUND + p.dy, p.dface);
+    if (p.dfront) { drawA(); drawD(); } else { drawD(); drawA(); }
+  } else {
+    // the one attacking goes in front
+    const order = [P, Cc].sort((a, b) => (['punch', 'kick'].includes(a.state) ? 1 : 0) - (['punch', 'kick'].includes(b.state) ? 1 : 0));
+    for (const b of order) { const c = CLIPS[b.clip], f = c.f[b.fi]; drawBody(b, c.s, f[0], b.x, GROUND, b.face); }
+  }
+  for (const f of game.fx) { const k = 1 - f.t / f.life; if (!f.img.complete) continue; g.save(); g.globalAlpha = Math.min(1, k * 2); g.translate(f.x, f.y); g.rotate(f.t * f.spin); const s = f.s * (f.img === ART.puff ? 1 + f.t * 2 : 1); g.drawImage(f.img, -s / 2, -s / 2, s, s * f.img.naturalHeight / f.img.naturalWidth); g.restore(); }
+  for (const w of game.words) {
+    const k = w.t / w.life, pop = k < .12 ? .4 + 5 * k : 1 + .04 * Math.sin(w.t * 30) * (1 - k);
+    g.save(); g.globalAlpha = k > .8 ? (1 - k) * 5 : 1; g.translate(w.x, w.y - k * 20); g.rotate(w.rot); g.scale(pop, pop);
+    if (w.img) { if (w.img.complete) g.drawImage(w.img, -w.w / 2, -w.w * w.img.naturalHeight / w.img.naturalWidth / 2, w.w, w.w * w.img.naturalHeight / w.img.naturalWidth); }
+    else { g.font = `${w.size}px 'Patrick Hand'`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = w.size / 6; g.strokeStyle = '#2b1b14'; g.fillStyle = w.col; if (w.col === '#2b1b14') { g.strokeStyle = '#f8eed6'; } g.strokeText(w.text, 0, 0); g.fillText(w.text, 0, 0); }
+    g.restore();
+  }
+  g.restore();
+  hud();
+}
+function drawBody(b, s, idx, x, y, face) {
+  drawCell(g, b.id, s, idx, x, y, face, 1);
+  if (b.flash > 0) { g.save(); g.globalCompositeOperation = 'lighter'; drawCell(g, b.id, s, idx, x, y, face, .45); g.restore(); }
+}
+function plate(x, y, w, h, r = 12) { g.beginPath(); g.roundRect(x, y, w, h, r); }
+function hud() {
+  const { P, C: Cc } = game;
+  const bars = [[P, 24, 1], [Cc, W - 24 - 400, -1]];
+  g.save(); g.lineJoin = 'round';
+  for (const [b, x, dir] of bars) {
+    // name plate
+    g.font = "36px 'Patrick Hand'"; g.textBaseline = 'alphabetic'; g.textAlign = dir > 0 ? 'left' : 'right';
+    g.lineWidth = 6; g.strokeStyle = '#2b1b14'; g.fillStyle = '#f8eed6';
+    const nx = dir > 0 ? x + 4 : x + 396; g.strokeText('@' + b.F.handle, nx, 42); g.fillText('@' + b.F.handle, nx, 42);
+    // health
+    plate(x, 50, 400, 30, 14); g.fillStyle = '#f8eed6'; g.fill();
+    const fw = 394 * clamp(b.dispHp, 0, 1);
+    g.save(); plate(x, 50, 400, 30, 14); g.clip(); g.fillStyle = b.dispHp > .3 ? '#c8361a' : '#7a1a10';
+    if (dir > 0) g.fillRect(x + 3, 53, fw, 24); else g.fillRect(x + 397 - fw, 53, fw, 24);
+    g.fillStyle = 'rgba(255,255,255,.35)'; if (dir > 0) g.fillRect(x + 3, 55, fw, 6); else g.fillRect(x + 397 - fw, 55, fw, 6);
+    g.restore();
+    plate(x, 50, 400, 30, 14); g.lineWidth = 5; g.strokeStyle = '#2b1b14'; g.stroke();
+    // special meter
+    const mw = 220, mx = dir > 0 ? x : x + 400 - mw;
+    plate(mx, 88, mw, 16, 8); g.fillStyle = '#f8eed6'; g.fill();
+    const full = b.meter >= 100, mf = (mw - 4) * b.meter / 100;
+    g.fillStyle = full ? (Math.floor(game.t * 8) % 2 ? '#ffd65a' : '#e8b23a') : '#c99a3a';
+    if (dir > 0) g.fillRect(mx + 2, 90, mf, 12); else g.fillRect(mx + mw - 2 - mf, 90, mf, 12);
+    plate(mx, 88, mw, 16, 8); g.lineWidth = 4; g.stroke();
+    g.font = "24px 'Patrick Hand'"; g.lineWidth = 5; g.strokeStyle = '#2b1b14'; g.fillStyle = full ? '#ffd65a' : '#f8eed6';
+    const lbl = full ? 'SPECIAL READY!' : ROOSTERS[b.id].name; const lx = dir > 0 ? mx + mw + 10 : mx - 10;
+    g.strokeText(lbl, lx, 105); g.fillText(lbl, lx, 105);
+  }
+  // clock
+  g.beginPath(); g.arc(W / 2, 66, 40, 0, Math.PI * 2); g.fillStyle = '#f8eed6'; g.fill(); g.lineWidth = 5; g.strokeStyle = '#2b1b14'; g.stroke();
+  g.beginPath(); g.moveTo(W / 2, 66); g.arc(W / 2, 66, 32, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * game.clock / 60); g.closePath(); g.fillStyle = 'rgba(200,54,26,.22)'; g.fill();
+  g.font = "44px 'Patrick Hand'"; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#2b1b14'; g.fillText(Math.ceil(game.clock), W / 2, 69);
+  g.restore();
+}
+
+// film grain
+(function grain() {
+  const c = $('#grain'); c.width = Math.ceil(innerWidth / 2); c.height = Math.ceil(innerHeight / 2);
+  const x = c.getContext('2d'), id = x.createImageData(c.width, c.height);
+  let n = 0;
+  (function tick() {
+    if (n++ % 3 === 0) { const d = id.data; for (let i = 0; i < d.length; i += 4) { const v = Math.random() * 255; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; } x.putImageData(id, 0, 0); c.style.opacity = (.05 + Math.random() * .035).toFixed(3); }
+    requestAnimationFrame(tick);
+  })();
+})();
+
+// wiring
+$('#scanBtn').addEventListener('click', () => setTimeout(startScan, 420));
+$('#scanLbl').addEventListener('click', startScan);
+[handleEl, handle2El].forEach((el) => el.addEventListener('keydown', (e) => { if (e.key === 'Enter') startScan(); }));
+$('#fightBtn').addEventListener('click', startFight);
+$('#backBtn').addEventListener('click', () => show('title'));
+$('#speedBtn').addEventListener('click', () => { if (!game) return; game.speed = game.speed === 1 ? 2 : game.speed === 2 ? 4 : 1; $('#speedBtn').textContent = `Speed ${game.speed}x`; });
+$('#skipBtn').addEventListener('click', () => { if (!game || game.shown) return; game.speed = 16; });
+$('#rematchBtn').addEventListener('click', startFight);
+$('#newOppBtn').addEventListener('click', () => { $('#result').classList.remove('on'); handle2El.value = ''; $('#paste2').value = ''; show('title'); });
+$('#newProfBtn').addEventListener('click', () => { $('#result').classList.remove('on'); show('title'); });
+const qs = new URLSearchParams(location.search); customElements.whenDefined('hose-input').then(() => { if (qs.get('u')) handleEl.value = qs.get('u'); if (qs.get('vs')) handle2El.value = qs.get('vs'); });
+</script>
+</body>
+</html>

@@ -191,7 +191,7 @@ footer { text-align:center; font-size:13px; opacity:.6; padding:14px; }
     boot.style.backgroundColor = BG[i];
   })(0);
   // preload everything the game draws, so nothing pops in later
-  const names = ['arena', 'logo', 'hose-sfx-bop', 'hose-sfx-pop', 'hose-sfx-splat', 'hose-sfx-ding', 'hose-star-0', 'hose-star-1', 'hose-spark', 'hose-puff'];
+  const names = ['arena-packed', 'arena-ropes', 'arena-ambience', 'crowd', 'props', 'logo', 'hose-sfx-bop', 'hose-sfx-pop', 'hose-sfx-splat', 'hose-sfx-ding', 'hose-star-0', 'hose-star-1', 'hose-spark', 'hose-puff'];
   for (const f of ['dickson', 'gold-comb', 'halo', 'horned', 'monocle']) for (const k of ['base', 'combat', 'tko', 'wrestling']) names.push(`${f}-${k}`);
   const N = 16, bulbs = document.getElementById('bootBulbs'); bulbs.innerHTML = '<i></i>'.repeat(N);
   const total = names.length + 1; let done = 0;
@@ -365,7 +365,62 @@ function img(src) {
 const sheet = (id, s) => img(`assets/${id}-${s}.webp`);
 const loadFighter = (id) => Promise.all(['base','combat','tko','wrestling'].map((s) => sheet(id, s).p));
 const ART = {}; ['sfx-bop','sfx-pop','sfx-splat','sfx-ding','star-0','star-1','spark','puff'].forEach((n) => ART[n] = img(`assets/hose-${n}.webp`));
-const ARENA = img('assets/arena.webp');
+const ARENA = img('assets/arena-packed.webp');
+
+// ---------- the packed County Fair Barn (arena-animation.json from the Cleeroy's asset pack) ----------
+// stage coordinates are the pack's 1672x941; ST turns them into game pixels
+const ST = W / 1672;
+const ROPES = img('assets/arena-ropes.webp'), AMB = img('assets/arena-ambience.webp'), CROWD = img('assets/crowd.webp'), PROPS = img('assets/props.webp');
+// seats: [anchorX, anchorY, typeRow, scale, flipX, brightness, idlePhase, cheerDelayMs]
+const SEATS = [[207, 621, 4, 0.42, 0, 0.61, 0, 0], [384, 630, 3, 0.52, 1, 0.648, 3, 52], [581, 636, 2, 0.48, 0, 0.686, 6, 104], [786, 638, 6, 0.51, 1, 0.629, 9, 156], [1000, 636, 7, 0.5, 0, 0.667, 0, 0], [1194, 634, 8, 0.49, 1, 0.61, 3, 52], [1412, 622, 5, 0.49, 0, 0.648, 6, 104], [247, 682, 7, 0.53, 1, 0.7, 5, 25], [427, 688, 1, 0.51, 0, 0.738, 8, 77], [613, 693, 8, 0.54, 1, 0.776, 11, 129], [798, 697, 0, 0.57, 0, 0.719, 2, 181], [988, 698, 4, 0.55, 1, 0.757, 5, 25], [1180, 691, 2, 0.53, 0, 0.7, 8, 77], [1451, 682, 6, 0.47, 1, 0.738, 11, 129], [210, 735, 0, 0.56, 1, 0.8, 10, 50], [390, 739, 3, 0.62, 0, 0.838, 1, 102], [574, 741, 5, 0.59, 1, 0.876, 4, 154], [775, 745, 7, 0.62, 0, 0.819, 7, 206], [977, 742, 6, 0.6, 1, 0.857, 10, 50], [1167, 742, 1, 0.62, 0, 0.8, 1, 102], [1397, 738, 4, 0.57, 1, 0.838, 4, 154]].map(([x, y, row, sc, flip, br, ph, delay]) => ({ x, y, row, sc, flip, br, ph, delay, cheerAt: null, poses: null }));
+const IDLE_Y = [0, -1, -3, -4, -3, -2, 0, 1, 2, 2, 1, 0];
+const CHEER = { cols: [0, 1, 2, 1, 2, 3, 0], ms: [80, 100, 200, 105, 180, 140, 125], y: [0, -3, -9, -4, -8, -2, 0] };
+const CHEER_TOTAL = CHEER.ms.reduce((a, b) => a + b, 0);
+// toss presets: [itemRow, delayMs, originX, originY, landX, landY, flightMs, arcHeight, spinTurns, sizePx]
+const TOSS = [[0, 180, 382, 615, 487, 871, 690, 182, 1.0, 72], [2, 295, 1325, 595, 1188, 868, 760, 210, -1.25, 79], [1, 80, 347, 622, 521, 857, 690, 196, 1.5, 76], [3, 285, 1298, 618, 1266, 868, 740, 174, -1.0, 78]];
+const PROP_SETTLE = 620, PROP_FADE = 225, TOSS_COOLDOWN = 2400;
+// each seat's four poses, baked once at its size, facing and lamp-light, so a frame is just 21 drawImage calls
+function bakeSeat(st) {
+  const k = st.sc * ST, w = Math.ceil(320 * k), h = Math.ceil(256 * k);
+  st.poses = [0, 1, 2, 3].map((col) => {
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
+    if (st.flip) { x.translate(w, 0); x.scale(-1, 1); }
+    x.drawImage(CROWD, col * 192, st.row * 154, 192, 154, 0, 0, w, h);
+    x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-atop';
+    x.fillStyle = `rgba(36,18,8,${(1 - st.br).toFixed(3)})`; x.fillRect(0, 0, w, h);
+    return c;
+  });
+  st.px = 160 * k; st.py = 249 * k;
+}
+function crowdCheer() { const now = game.t * 1000; for (const st of SEATS) if (st.cheerAt === null || now - st.cheerAt > CHEER_TOTAL * .6) st.cheerAt = now + st.delay; }
+function toss(idx) { for (const i of idx) game.props.push({ p: TOSS[i], t: -TOSS[i][1] }); }
+function drawBarn() {
+  const now = game.t * 1000;
+  if (AMB.complete && AMB.naturalWidth) { const f = Math.floor(now / 120) % 12; g.drawImage(AMB, (f % 4) * 540, Math.floor(f / 4) * 304, 540, 304, 0, 0, W, H); }
+  if (CROWD.complete && CROWD.naturalWidth) for (const st of SEATS) {
+    if (!st.poses) bakeSeat(st);
+    let col = 0, dy = IDLE_Y[(Math.floor(now / 120) + st.ph) % 12];
+    if (st.cheerAt !== null && now >= st.cheerAt) {
+      let e = now - st.cheerAt, i = 0;
+      while (i < CHEER.ms.length && e >= CHEER.ms[i]) e -= CHEER.ms[i++];
+      if (i < CHEER.ms.length) { col = CHEER.cols[i]; dy = CHEER.y[i]; } else st.cheerAt = null;
+    }
+    g.drawImage(st.poses[col], Math.round(st.x * ST - st.px), Math.round((st.y + dy) * ST - st.py));
+  }
+  if (ROPES.complete && ROPES.naturalWidth) g.drawImage(ROPES, 0, 0, W, H);
+  // tossed props: decorative only, they never touch the fighters
+  for (const pr of game.props) {
+    const [row, , ox, oy, lx, ly, fl, arc, spin, size] = pr.p;
+    if (pr.t < 0) continue;
+    const u = Math.min(1, pr.t / fl), landY = ly - size / 2;
+    const x = (ox + (lx - ox) * u) * ST, y = (oy + (landY - oy) * u - 4 * arc * u * (1 - u)) * ST;
+    const col = (((Math.round(spin * 8 * u) % 8) + 8) % 8), sz = size * ST;
+    const fade = pr.t > fl + PROP_SETTLE ? Math.max(0, 1 - (pr.t - fl - PROP_SETTLE) / PROP_FADE) : 1;
+    if (!PROPS.complete) continue;
+    g.save(); g.globalAlpha = fade; g.drawImage(PROPS, col * 128, row * 128, 128, 128, x - sz / 2, y - sz / 2, sz, sz); g.restore();
+  }
+}
+
 
 function drawCell(g, id, s, idx, x, y, face, alpha = 1) {
   const im = sheet(id, s); if (!im.complete || !im.naturalWidth) return;
@@ -558,7 +613,7 @@ function setState(b, st, clip = st, timer = 0) { b.state = st; setClip(b, clip);
 function startFight() {
   ac();
   const P = makeBody(player, 340, 1, false), Cc = makeBody(cpu, 740, -1, true);
-  game = { speed: game ? game.speed : 1, P, C: Cc, t: 0, clock: 60, phase: 'intro', fx: [], words: [], shake: 0, stop: 0, slow: 1, special: null, over: false, endT: 0, msg: null };
+  game = { speed: game ? game.speed : 1, props: [], lastToss: -1e9, P, C: Cc, t: 0, clock: 60, phase: 'intro', fx: [], words: [], shake: 0, stop: 0, slow: 1, special: null, over: false, endT: 0, msg: null };
   keys.clear(); for (const k in buf) delete buf[k]; $('#pbp').innerHTML = ''; $('#result').classList.remove('on');
   if (game.speed > 4) game.speed = 1; $('#speedBtn').textContent = `Speed ${game.speed}x`;
   show('fight'); boardStart();
@@ -668,6 +723,7 @@ function strike(a, d, kind) {
   a.meter = Math.min(100, a.meter + a.gain * (kind === 'kick' ? 1.3 : 1)); d.meter = Math.min(100, d.meter + 5);
   game.stop = crit ? .14 : .06; game.shake = crit ? 14 : kind === 'kick' ? 9 : 5;
   (crit ? SFX.crit : kind === 'kick' ? SFX.thud : SFX.bonk)();
+  if (crit || kind === 'kick') crowdCheer();
   art(kind === 'kick' ? 'sfx-splat' : 'sfx-bop', cx, cy - 80, kind === 'kick' ? 210 : 180);
   if (crit) { word("RATIO'D!", cx, cy - 175, 52, 1.1, '#c8361a'); call(`RATIO'D! ${at(a)} lands a critical ${kind} for ${Math.round(dmg)}.`); }
   else if (Math.random() < .4) call(kind === 'kick' ? pick([`${at(a)} plants a kick in the ribs.`, `Big boot from ${at(a)}!`, `${at(a)} kicks like a mule.`]) : pick([`${at(a)} pops a jab.`, `${at(a)} finds the beak.`, `Clean punch from ${at(a)}.`]));
@@ -678,6 +734,7 @@ function strike(a, d, kind) {
 }
 function checkKO(d) { if (d.hp > 0 || game.over) return; d.hp = 0; KO(d); }
 function KO(d) {
+  crowdCheer(); toss([2, 3]); setTimeout(() => game && crowdCheer(), 900);
   game.over = true; game.phase = 'ko'; game.slow = .35; game.koT = game.t;
   setState(d, 'ko', d.clip === 'down' ? 'tko' : 'knockdown');
   SFX.whistleDown(); setTimeout(SFX.crash, 600);
@@ -698,6 +755,7 @@ function stepSpecial() {
     if (s.i === mv.imp && !s.hit) {
       s.hit = true; const p = specialPos(s);
       s.d.hp -= s.a.dmgS; s.a.tally.dmg += s.a.dmgS; s.a.tally.special++; s.a.tally.down++; s.d.flash = .15; game.shake = 18; game.stop = .16;
+      crowdCheer(); if (game.t * 1000 - game.lastToss > TOSS_COOLDOWN) { game.lastToss = game.t * 1000; toss([0, 1]); }
       SFX.crash(); art('sfx-pop', p.dx, GROUND - 230, 250); stars(p.dx, GROUND - 120, 10);
     }
     if (s.i < mv.f.length - 1) s.i++;
@@ -740,7 +798,7 @@ function update() {
   const { P, C: Cc } = game;
   if (game.phase === 'intro') {
     if (!game.rang && game.t > .35) { game.rang = 1; SFX.bell(); art('sfx-ding', W / 2, 200, 300, 1.1); }
-    if (!game.said && game.t > 1.35) { game.said = 1; word('FIGHT!', W / 2, 230, 130, .9, '#c8361a'); call(`${at(P)} (${styleOf(P.F).name}) vs ${at(Cc)} (${styleOf(Cc.F).name}). Here we go!`); }
+    if (!game.said && game.t > 1.35) { game.said = 1; word('FIGHT!', W / 2, 230, 130, .9, '#c8361a'); crowdCheer(); call(`${at(P)} (${styleOf(P.F).name}) vs ${at(Cc)} (${styleOf(Cc.F).name}). Here we go!`); }
     if (game.t > 1.6) game.phase = 'fight';
   }
   if (game.phase === 'fight' && !game.special) {
@@ -761,6 +819,7 @@ function update() {
   game.shake *= Math.pow(.02, game.dt);
   game.fx = game.fx.filter((f) => (f.t += game.dt) < f.life && ((f.x += f.vx * game.dt), (f.y += f.vy * game.dt), (f.vy += (f.g ?? 1200) * game.dt), true));
   game.words = game.words.filter((w) => (w.t += game.dt) < w.life);
+  game.props = game.props.filter((pr) => (pr.t += game.dt * 1000) < pr.p[6] + PROP_SETTLE + PROP_FADE);
   if (game.t - (game.boardT || 0) > .15) { game.boardT = game.t; boardFight(); }
   if (game.over && game.endT && game.t > game.endT && !game.shown) { game.shown = 1; boardFight(); finish(); }
 }
@@ -788,6 +847,7 @@ function draw() {
   g.save(); g.clearRect(0, 0, W, H);
   if (game.shake > .5) g.translate((Math.random() - .5) * game.shake, (Math.random() - .5) * game.shake);
   if (ARENA.complete) g.drawImage(ARENA, 0, 0, W, H);
+  drawBarn();
   const { P, C: Cc } = game;
   // shadows
   const sp = game.special && specialPos(game.special);

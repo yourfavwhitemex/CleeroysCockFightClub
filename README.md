@@ -4,7 +4,7 @@
 
 ![Cleeroy's Cock Fight Club](press/banner.jpg)
 
-Type in your X handle and your opponent's. The game scans both profiles and turns followers, posts, join year, ratio and bio into stats. Each profile becomes one of five rubber-hose roosters with its own signature wrestling move. Then you sit back in the County Fair Barn and watch the AI fight it out, with play-by-play, knockdowns, crits ("RATIO'D!") and a K.O. Share the result straight to X.
+Type in your X handle and your opponent's. The game scans both profiles and turns followers, posts, join year, ratio and bio into stats. Each profile becomes one of five rubber-hose roosters with its own signature wrestling move. Then you sit back in a packed County Fair Barn and watch the AI fight it out while the animal crowd cheers the big hits and tosses popcorn and foam fingers into the ring, with play-by-play, knockdowns, crits ("RATIO'D!") and a K.O. Share the result straight to X.
 
 Play it at **https://cleeroysfightclub.victorianuestra.com**. Fights last about 30 seconds. It plays in any modern browser, on desktop or phone, with no account and no install.
 
@@ -73,7 +73,10 @@ The share card and the Share on X button point at that address. If the address c
 | --- | --- |
 | `index.html` | The whole game: screens, stats, AI, fight engine, sound (synthesized, no audio files) |
 | `assets/*-base/combat/tko/wrestling.webp` | Rooster sprite sheets, 4 columns of 288×336 frames |
-| `assets/arena.webp` | County Fair Barn arena |
+| `assets/arena-packed.webp`, `assets/arena-ropes.webp` | The packed County Fair Barn, and the rear ropes drawn over the crowd |
+| `assets/arena-ambience.webp` | 12 frames of pulsing lamps, drifting dust and Ferris wheel lights |
+| `assets/crowd.webp` | 9 audience pairs (18 animal types) × 4 poses; 21 seats in three tiers bob, then cheer on big moments |
+| `assets/props.webp` | Popcorn, foam fingers, straw hats and plush roosters, 8 spin angles each, tossed from the stands |
 | `assets/intro.webp` | Title reveal and loading loop: 24 frames of 576×324, 4 columns |
 | `assets/logo.webp`, `assets/share.jpg` | Title sign and the share card image |
 | `assets/hose-*.webp` | Rubber Hose UI lettering, stars, puffs and sparks |
@@ -95,7 +98,7 @@ The playtest serves the game, waits for the loading screen and taps in, scans tw
 ## Credits and licenses
 
 - Game design and code: MexGaming.
-- Rooster fighters and County Fair Barn arena: the Rooster Fighters asset pack made for this game.
+- Rooster fighters, the packed County Fair Barn, its crowd, ambience and props: the Cleeroy's Complete Asset Pack made for this game.
 - Title sign, intro reveal and loading loop: Cleeroy's Cock Fight Club logo and the Cleeroy's Intro and Loading Pack, made for this game.
 - Controls, sound-effect lettering, stars, puffs and sparks: [Rubber Hose UI](https://github.com/finktheartist/rubber-hose-ui) by Justin Finkelman, MIT License. See `vendor/RUBBER-HOSE-UI-LICENSE.txt`.
 - Font: [Patrick Hand](https://fonts.google.com/specimen/Patrick+Hand) by Patrick Wagesreiter, SIL Open Font License 1.1. See `assets/PATRICK-HAND-OFL.txt`.

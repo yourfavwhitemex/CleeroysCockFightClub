@@ -97,6 +97,26 @@ hose-progress { width:100%; max-width:330px; display:block; margin:10px auto 0; 
 #result { position:fixed; inset:0; display:none; align-items:center; justify-content:center; z-index:40; background:rgba(43,27,20,.45); }
 #result.on { display:flex; }
 #result .card { max-width:420px; width:calc(100% - 32px); text-align:center; animation: wob .4s ease-out; }
+#tape { position:fixed; inset:0; display:none; align-items:center; justify-content:center; z-index:45; background:rgba(43,27,20,.55); padding:12px; }
+#tape.on { display:flex; }
+#tape .card { max-width:520px; width:100%; max-height:calc(100dvh - 24px); overflow:auto; animation: wob .3s ease-out; margin:0; }
+#tape h2 { text-align:center; font-size:38px; margin:0 0 4px; color:var(--gold); -webkit-text-stroke:2px var(--ink); paint-order:stroke fill; transform:rotate(-2deg); }
+.tHead { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:end; gap:6px; text-align:center; }
+.tHead canvas { width:96px; height:auto; display:block; margin:0 auto; }
+.tHead .r canvas { transform:scaleX(-1); }
+.tHead .nm { font-size:18px; line-height:1.05; overflow-wrap:anywhere; }
+.tHead .rc { font-size:14px; color:var(--red); }
+.tHead .vsS { font-size:30px; color:var(--gold); -webkit-text-stroke:1.5px var(--ink); paint-order:stroke fill; align-self:center; }
+.tSec { font-size:15px; opacity:.7; text-align:center; margin:12px 0 2px; letter-spacing:1px; }
+.tRow { display:grid; grid-template-columns:34px minmax(0,1fr) 92px minmax(0,1fr) 34px; align-items:center; gap:5px; margin:3px 0; font-size:18px; }
+.tRow .lbl { text-align:center; font-size:16px; }
+.tRow b { text-align:center; }
+.tRow b.win { color:var(--red); }
+.tBar { height:12px; border:2px solid var(--ink); border-radius:7px; background:#fffaf0; overflow:hidden; display:flex; }
+.tBar.l { justify-content:flex-end; }
+.tBar i { display:block; height:100%; background:var(--red); }
+.tBar.r i { background:var(--blue); }
+.tNote { text-align:center; font-size:15px; margin-top:8px; }
 #result h2 { font-size:44px; margin:4px 0; color:var(--red); -webkit-text-stroke:2px var(--ink); paint-order:stroke fill; transform:rotate(-2deg); }
 #result p { font-size:20px; margin:6px 0; }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -228,13 +248,20 @@ footer { text-align:center; font-size:13px; opacity:.6; padding:14px; }
   <div id="stageWrap"><canvas id="stage" width="1080" height="608"></canvas></div>
   <div id="booth">
     <div id="pbp" aria-live="polite"></div>
-    <div class="btnrow"><button class="ibtn" id="speedBtn">Speed 1x</button><button class="ibtn" id="skipBtn">Skip to the end</button></div>
+    <div class="btnrow"><button class="ibtn big" id="tapeBtn">Tale of the tape</button><button class="ibtn" id="speedBtn">Speed 1x</button><button class="ibtn" id="skipBtn">Skip to the end</button></div>
     <div class="keys" id="turnTip" style="display:none">Tip: turn your phone sideways for a bigger ring.</div>
   </div>
 </section>
 
+<div id="tape" role="dialog" aria-label="Tale of the tape"><div class="card">
+  <h2>TALE OF THE TAPE</h2>
+  <div id="tapeBody"></div>
+  <div class="btnrow"><button class="ibtn big" id="tapeClose">Back to the fight</button></div>
+</div></div>
+
 <div id="result"><div class="card"><h2 id="rTitle"></h2><p id="rLine"></p>
   <div class="btnrow"><button class="ibtn big" id="rematchBtn">Run it back</button><button class="ibtn" id="newOppBtn">New opponent</button><button class="ibtn" id="newProfBtn">New matchup</button></div>
+  <div class="btnrow"><button class="ibtn" id="tapeBtn2">Fight stats</button></div>
   <div class="btnrow"><a class="ibtn" id="shareBtn" target="_blank" rel="noopener" href="#">Share on X</a></div></div></div>
 
 <footer>A MEXGAMING GAME · Controls and lettering: Rubber Hose UI (MIT) · Patrick Hand font (OFL)</footer>
@@ -488,6 +515,7 @@ function makeBody(F, x, face, isCpu) {
     crit: .04 + s.CLOUT / 500, gain: 10 + s.SWAG / 6,
     state: 'idle', clip: 'idle', fi: 0, ft: 0, timer: 0, hitDone: false, flash: 0, vx: 0,
     ai: { next: 0, want: 0 },
+    tally: { dmg: 0, punch: 0, kick: 0, crit: 0, blocked: 0, down: 0, special: 0 },
     st: (() => { const k = styleOf(F).key; return {
       aggro: .4 + (s.SWAG + s.POWER) / 420 + (k === 'POWER' ? .12 : 0),
       guard: .12 + s.GRIT / 300 + (k === 'GRIT' ? .18 : 0),
@@ -603,12 +631,12 @@ function strike(a, d, kind) {
   const cx = (a.x + d.x) / 2 + a.face * 30, cy = GROUND - (kind === 'kick' ? 150 : 205);
   let dmg = kind === 'kick' ? a.dmgK : a.dmgP;
   if (d.state === 'block' && d.face === -a.face) {
-    d.hp -= dmg * .15; d.x += a.face * 18; a.meter = Math.min(100, a.meter + 3); d.meter = Math.min(100, d.meter + 6);
+    d.hp -= dmg * .15; a.tally.dmg += dmg * .15; d.tally.blocked++; d.x += a.face * 18; a.meter = Math.min(100, a.meter + 3); d.meter = Math.min(100, d.meter + 6);
     SFX.block(); puff(cx, cy, 3); if (Math.random() < .35) call(pick([`${at(d)} covers up.`, `Blocked! ${at(d)} isn't falling for it.`, `${at(d)} eats it on the gloves.`])); word('BLOCKED', cx, cy - 70, 28, .6); game.stop = .04;
     return checkKO(d);
   }
   const crit = Math.random() < a.crit; if (crit) dmg *= 1.75;
-  d.hp -= dmg; d.flash = .12; d.x += a.face * (kind === 'kick' ? 46 : 30);
+  d.hp -= dmg; a.tally.dmg += dmg; a.tally[kind]++; if (crit) a.tally.crit++; d.flash = .12; d.x += a.face * (kind === 'kick' ? 46 : 30);
   a.meter = Math.min(100, a.meter + a.gain * (kind === 'kick' ? 1.3 : 1)); d.meter = Math.min(100, d.meter + 5);
   game.stop = crit ? .14 : .06; game.shake = crit ? 14 : kind === 'kick' ? 9 : 5;
   (crit ? SFX.crit : kind === 'kick' ? SFX.thud : SFX.bonk)();
@@ -617,7 +645,7 @@ function strike(a, d, kind) {
   else if (Math.random() < .4) call(kind === 'kick' ? pick([`${at(a)} plants a kick in the ribs.`, `Big boot from ${at(a)}!`, `${at(a)} kicks like a mule.`]) : pick([`${at(a)} pops a jab.`, `${at(a)} finds the beak.`, `Clean punch from ${at(a)}.`]));
   stars(cx, cy, crit ? 9 : 5);
   if (d.hp <= 0) return checkKO(d);
-  if (kind === 'kick' && (crit || Math.random() < .22)) { setState(d, 'knockdown'); SFX.crash(); call(`DOWN GOES ${at(d).toUpperCase()}!`); }
+  if (kind === 'kick' && (crit || Math.random() < .22)) { a.tally.down++; setState(d, 'knockdown'); SFX.crash(); call(`DOWN GOES ${at(d).toUpperCase()}!`); }
   else setState(d, 'hit', 'hit', crit ? .38 : .26);
 }
 function checkKO(d) { if (d.hp > 0 || game.over) return; d.hp = 0; KO(d); }
@@ -641,7 +669,7 @@ function stepSpecial() {
     s.t -= mv.f[s.i][1];
     if (s.i === mv.imp && !s.hit) {
       s.hit = true; const p = specialPos(s);
-      s.d.hp -= s.a.dmgS; s.d.flash = .15; game.shake = 18; game.stop = .16;
+      s.d.hp -= s.a.dmgS; s.a.tally.dmg += s.a.dmgS; s.a.tally.special++; s.a.tally.down++; s.d.flash = .15; game.shake = 18; game.stop = .16;
       SFX.crash(); art('sfx-pop', p.dx, GROUND - 230, 250); stars(p.dx, GROUND - 120, 10);
     }
     if (s.i < mv.f.length - 1) s.i++;
@@ -673,7 +701,7 @@ let last = performance.now();
 function frame(now) {
   requestAnimationFrame(frame);
   const raw = Math.min(.05, (now - last) / 1000); last = now;
-  if (!running || !game) return;
+  if (!running || !game || game.paused) return;
   if (game.stop > 0) { game.stop -= raw * game.speed; draw(); return; }
   game.dt = raw * game.slow * game.speed; game.t += game.dt;
   update(); draw();
@@ -807,7 +835,41 @@ function hud() {
   })();
 })();
 
+// tale of the tape: profile stats head to head, then what each has done this fight
+function tapeRow(label, a, b, max, fmt = (v) => v) {
+  const pa = Math.round(100 * a / (max || 1)), pb = Math.round(100 * b / (max || 1));
+  return `<div class="tRow"><b class="${a > b ? 'win' : ''}">${fmt(a)}</b><div class="tBar l"><i style="width:${pa}%"></i></div><span class="lbl">${label}</span><div class="tBar r"><i style="width:${pb}%"></i></div><b class="${b > a ? 'win' : ''}">${fmt(b)}</b></div>`;
+}
+function openTape() {
+  if (!player || !cpu) return;
+  const A = game && game.P, Bd = game && game.C, R1 = ROOSTERS[player.id], R2 = ROOSTERS[cpu.id];
+  let h = `<div class="tHead"><div><canvas width="288" height="336"></canvas><div class="nm">@${player.handle}</div><div class="rc">${R1.name} · ${styleOf(player).name}</div></div>
+    <div class="vsS">VS</div>
+    <div class="r"><canvas width="288" height="336"></canvas><div class="nm">@${cpu.handle}</div><div class="rc">${R2.name} · ${styleOf(cpu).name}</div></div></div>`;
+  h += '<div class="tSec">PROFILE STATS</div>';
+  for (const k of Object.keys(player.stats)) h += tapeRow(k, player.stats[k], cpu.stats[k], 99);
+  if (A && Bd) {
+    h += '<div class="tSec">THIS FIGHT</div>';
+    h += tapeRow('HEALTH', Math.max(0, Math.round(A.hp)), Math.max(0, Math.round(Bd.hp)), Math.max(A.max, Bd.max));
+    const t1 = A.tally, t2 = Bd.tally, row = (l, k) => tapeRow(l, Math.round(t1[k]), Math.round(t2[k]), Math.max(1, Math.round(t1[k]), Math.round(t2[k])));
+    h += row('DAMAGE', 'dmg') + row('PUNCHES', 'punch') + row('KICKS', 'kick') + row('CRITS', 'crit') + row('BLOCKS', 'blocked') + row('KNOCKDOWNS', 'down') + row('SPECIALS', 'special');
+    h += `<div class="tNote">Clock: ${Math.ceil(game.clock)}s left${game.over ? ' · fight over' : ''}</div>`;
+  }
+  $('#tapeBody').innerHTML = h;
+  const cs = $('#tapeBody').querySelectorAll('canvas');
+  [player, cpu].forEach((F, i) => { const g2 = cs[i].getContext('2d'); loadFighter(F.id).then(() => { g2.clearRect(0, 0, 288, 336); drawCell(g2, F.id, 'base', 0, 144, 316, 1); }); });
+  $('#tapeClose').textContent = game && !game.over && running ? 'Back to the fight' : 'Close';
+  if (game) game.paused = true;
+  $('#tape').classList.add('on');
+}
+function closeTape() { $('#tape').classList.remove('on'); if (game) { game.paused = false; last = performance.now(); } }
+
 // wiring
+$('#tapeBtn').addEventListener('click', openTape);
+$('#tapeBtn2').addEventListener('click', openTape);
+$('#tapeClose').addEventListener('click', closeTape);
+$('#tape').addEventListener('click', (e) => { if (e.target.id === 'tape') closeTape(); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#tape').classList.contains('on')) closeTape(); });
 $('#scanBtn').addEventListener('click', () => setTimeout(startScan, 420));
 $('#scanLbl').addEventListener('click', startScan);
 [handleEl, handle2El].forEach((el) => el.addEventListener('keydown', (e) => { if (e.key === 'Enter') startScan(); }));

@@ -26,8 +26,8 @@ To put it online, see [Publish with GitHub Pages](#publish-with-github-pages).
 | Loading | The Cleeroy's sign reveals, then loops while the art loads; marquee bulbs light up as it goes. Tap to enter (this also turns on sound on phones). |
 | Title | Type both @handles. Optionally paste each profile (name down to the follower count) for real stats. |
 | Fighter cards | See both roosters, their stats, signature moves and fighting styles. |
-| Fight | Watch. Switch speed 1x / 2x / 4x or skip to the end. |
-| Result | Run it back, pick a new opponent, start a new matchup, or share on X. |
+| Fight | Watch. Tap **Tale of the tape** to pause and compare both roosters: profile stats head to head, plus health, damage, punches, kicks, crits, blocks, knockdowns and specials so far. Switch speed 1x / 2x / 4x or skip to the end. |
+| Result | Run it back, pick a new opponent, start a new matchup, see the final fight stats, or share on X. |
 
 ## How profiles become stats
 

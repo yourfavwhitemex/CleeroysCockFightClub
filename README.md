@@ -2,7 +2,7 @@
 
 **Two profiles. One ring. The AI does the fighting.**
 
-![Cleeroy's Cock Fight Club](press/banner.jpg)
+![Cleeroy's Cock Fight Club](press/banner.png)
 
 Type in your X handle and your opponent's. The game scans both profiles and turns followers, posts, join year, ratio and bio into stats. Each profile becomes one of five rubber-hose roosters with its own signature wrestling move. Then you sit back in a packed County Fair Barn and watch the AI fight it out while the animal crowd cheers the big hits and tosses popcorn and foam fingers into the ring, with play-by-play, knockdowns, crits ("RATIO'D!") and a K.O. Share the result straight to X.
 
@@ -55,6 +55,10 @@ With it on, both cards show **LIVE FROM X**, a handle that doesn't exist gets a 
 
 Never put the API key in this repository: GitHub Pages serves every file publicly.
 
+## Media kit
+
+The press page lives at `/press/` (https://cleeroysfightclub.victorianuestra.com/press/): a 36-second trailer recorded from real gameplay, a fact sheet, short, medium and long descriptions with Copy buttons, the five roosters, how stats work, six screenshots, and downloads of the logo (transparent PNG), key art, banner and app icon. The profiles shown in the trailer and screenshots are made-up samples.
+
 ## Publish with GitHub Pages
 
 1. In the repository, open **Settings → Pages**.
@@ -80,7 +84,7 @@ The share card and the Share on X button point at that address. If the address c
 | `assets/hose-*.webp` | Rubber Hose UI lettering, stars, puffs and sparks |
 | `vendor/` | Rubber Hose UI controls: text field, button, thermometer, tabs and star rating |
 | `apple-touch-icon.png`, `icon-*.png`, `manifest.webmanifest` | Home-screen icon and app manifest |
-| `press/` | Banner and screenshots |
+| `press/` | Media kit: the press page, trailer, logo, key art, banner, icon and screenshots |
 | `worker/` | The X profile lookup server (Cloudflare Worker) and its setup steps |
 | `tests/playtest.js` | Automated playtest |
 

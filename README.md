@@ -8,7 +8,7 @@ Type in your X handle and your opponent's. The game scans both profiles and turn
 
 Play it at **https://cleeroysfightclub.victorianuestra.com**. Fights last about 30 seconds. It plays in any modern browser, on desktop or phone, with no account and no install.
 
-A MEXGAMING GAME.
+A MEDDLEWARE GAME.
 
 ## Play
 
@@ -100,7 +100,7 @@ The playtest serves the game, waits for the loading screen and taps in, scans tw
 
 ## Credits and licenses
 
-- Game design and code: MexGaming.
+- Game design and code: Meddleware.
 - Rooster fighters, the packed County Fair Barn, its crowd, ambience and props: the Cleeroy's Complete Asset Pack made for this game.
 - Title sign, intro reveal and loading loop: Cleeroy's Cock Fight Club logo and the Cleeroy's Intro and Loading Pack, made for this game.
 - Controls, sound-effect lettering, stars, puffs and sparks: [Rubber Hose UI](https://github.com/finktheartist/rubber-hose-ui) by Justin Finkelman, MIT License. See `vendor/RUBBER-HOSE-UI-LICENSE.txt`.
